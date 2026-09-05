@@ -1,6 +1,8 @@
 # Image Tools
 
-Small browser apps for photos. Open a file, build a collage, download the result. No accounts, no server, everything stays in your browser.
+**[emanuel-burdej.github.io/imagetools](https://emanuel-burdej.github.io/imagetools)**
+
+Small browser apps for photos. Open a file, build a collage, download the result. No accounts, no server — everything stays in your browser.
 
 ## What you get
 
@@ -10,17 +12,13 @@ SK and EN. Dark and light mode. Theme and language are shared across apps.
 
 ## Screenshots
 
-**Step 1 — photo count**
-
-![Collage Maker step 1](docs/screenshots/collage-maker-step1.png)
-
-**Step 2 — layout**
-
-![Collage Maker step 2](docs/screenshots/collage-maker-step2.png)
-
-**Step 3 — edit & export**
-
-![Collage Maker step 3](docs/screenshots/collage-maker-step3.png)
+<p>
+<img src="docs/screenshots/collage-maker-step1.png" alt="Step 1 — photo count" width="200" />
+&nbsp;
+<img src="docs/screenshots/collage-maker-step2.png" alt="Step 2 — layout" width="200" />
+&nbsp;
+<img src="docs/screenshots/collage-maker-step3.png" alt="Step 3 — edit &amp; export" width="200" />
+</p>
 
 ## Structure
 
@@ -34,7 +32,7 @@ ImageTools/
   README.md
 ```
 
-Plain HTML, CSS, and JavaScript. No build step. Open either file in a browser, or host the folder on GitHub Pages.
+Plain HTML, CSS, and JavaScript. No build step. Open either file in a browser, or use the GitHub Pages link above.
 
 ## Quick start
 
@@ -64,10 +62,8 @@ Plain HTML, CSS, and JavaScript. No build step. Open either file in a browser, o
 
 On mobile, the system back gesture moves to the previous wizard step (1 → leave the page only from step 1).
 
-## GitHub Pages (optional)
+## GitHub Pages
 
-1. Push this folder to a GitHub repository.
-2. Settings → Pages → Deploy from branch `main` / root (or `/docs` if you prefer).
-3. Open `https://<user>.github.io/<repo>/` for the hub, or `.../collageMaker.html` for the tool.
+Live app: **[emanuel-burdej.github.io/imagetools](https://emanuel-burdej.github.io/imagetools)** · Collage Maker: […/collageMaker.html](https://emanuel-burdej.github.io/imagetools/collageMaker.html)
 
 More detail: [docs/examples/README.md](docs/examples/README.md).
