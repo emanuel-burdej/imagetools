@@ -60,7 +60,7 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
   border-bottom: 1px solid var(--line);
 }
 .topnav-inner {
-  max-width: 720px; margin: 0 auto; padding: 0 16px;
+  max-width: 840px; margin: 0 auto; padding: 0 16px;
   display: flex; align-items: center; gap: 10px; min-height: 56px;
 }
 .app-dd { position: relative; flex-shrink: 0; }
@@ -105,7 +105,7 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
 .pref-btn.theme-btn svg { width: 18px; height: 18px; display: block; }
 
 .main {
-  flex: 1; width: 100%; max-width: 720px; margin: 0 auto;
+  flex: 1; width: 100%; max-width: 840px; margin: 0 auto;
   padding: 28px 16px calc(40px + var(--safe-b));
 }
 
@@ -133,80 +133,201 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
   border: 0;
   display: none;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
 }
 .file-list.is-visible { display: flex; }
 .file-row {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) auto minmax(120px, 1.4fr) auto auto auto;
-  gap: 10px;
+  grid-template-columns:
+    minmax(0, 1.15fr)
+    7.8rem
+    max-content
+    32px
+    7.6rem
+    3.2rem;
   align-items: center;
-  padding: 12px 14px;
+  column-gap: 8px;
+  padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   box-shadow: var(--shadow);
-  font-size: .88rem;
+  font-size: .84rem;
 }
-@media (max-width: 640px) {
-  .file-row {
-    grid-template-columns: 1fr auto;
-    grid-template-areas:
-      "name name"
-      "orig bar"
-      "bar bar"
-      "new dl pct";
-  }
-  .file-row .name { grid-area: name; }
-  .file-row .orig { grid-area: orig; }
-  .file-row .bar-wrap { grid-area: bar; }
-  .file-row .new { grid-area: new; }
-  .file-row .dl { grid-area: dl; }
-  .file-row .pct { grid-area: pct; justify-self: end; }
+.name {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
 }
-.name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.orig, .new { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.new:empty { display: none; }
-.pct { font-weight: 700; white-space: nowrap; min-width: 3.2em; text-align: right; color: var(--accent); }
-.pct:empty { display: none; }
-.dl {
-  color: var(--ink); text-decoration: underline; font-weight: 600;
-  padding: 4px 0; white-space: nowrap;
+.file-dims {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  font-size: .8rem;
 }
-.dl:disabled { opacity: .4; text-decoration: none; }
-.bar-wrap {
-  height: 28px; border-radius: 8px; border: 1px solid var(--line);
-  background: var(--elevated); overflow: hidden; position: relative;
-  min-width: 100px;
+.file-sizes {
+  display: grid;
+  grid-template-columns: 5.5rem auto 5.5rem;
+  column-gap: 6px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  width: max-content;
+  max-width: 100%;
 }
-.bar {
-  height: 100%; width: 0; display: flex; align-items: center; justify-content: center;
-  font-size: .78rem; font-weight: 700; color: var(--accent-ink); transition: width .25s ease;
+.file-size-from,
+.file-size-to {
+  color: var(--ink);
+  font-weight: 650;
+  white-space: nowrap;
 }
-.bar.is-waiting {
-  width: 100%; background: transparent; color: var(--muted); gap: 8px; font-weight: 600;
+.file-size-from { text-align: right; }
+.file-size-to { text-align: left; }
+.file-size-arrow {
+  color: var(--muted);
+  text-align: center;
+  line-height: 1;
 }
-.bar.is-compressing {
+.file-meta-status {
+  grid-column: 2 / -1;
+  color: var(--muted);
+  font-weight: 600;
+}
+.file-meta-status.is-error { color: #f87171; }
+.action-btn {
+  min-height: 32px; padding: 0 8px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--elevated); color: var(--ink);
+  font-weight: 650; font-size: .78rem;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px; white-space: nowrap;
+}
+.action-btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+.action-btn:disabled { opacity: .4; }
+.action-btn-resize {
+  width: 32px; min-width: 32px; height: 32px; padding: 0;
+}
+.action-btn-resize span { display: none; }
+.action-btn-primary {
+  background: var(--accent); border-color: var(--accent); color: var(--accent-ink);
   width: 100%;
-  color: var(--accent-ink);
-  background: repeating-linear-gradient(
-    -45deg,
-    #d97706,
-    #d97706 10px,
-    var(--accent) 10px,
-    var(--accent) 20px
-  );
-  background-size: 28px 28px;
-  animation: stripe 0.7s linear infinite;
+  justify-content: center;
 }
-.bar.is-done { width: 100%; background: var(--accent); color: var(--accent-ink); }
-.bar.is-error { width: 100%; background: #fecaca; color: #991b1b; }
-@keyframes stripe { to { background-position: 28px 0; } }
-.spin {
-  width: 14px; height: 14px; border: 2px solid var(--line); border-top-color: var(--muted);
-  border-radius: 50%; animation: spin .7s linear infinite;
+.action-btn-primary span { min-width: 0; }
+.pct {
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: .84rem;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 720px) {
+  .file-row {
+    grid-template-columns: minmax(0, 1fr) 32px 32px 3.25rem;
+    grid-template-areas: none;
+    row-gap: 6px;
+    column-gap: 6px;
+  }
+  .name {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .file-dims {
+    grid-column: 2 / -1;
+    grid-row: 1;
+    max-width: none;
+    text-align: right;
+    font-size: .75rem;
+    justify-self: end;
+    align-self: center;
+  }
+  .file-sizes {
+    grid-column: 1;
+    grid-row: 2;
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+    grid-template-columns: max-content auto max-content;
+    column-gap: 6px;
+    justify-self: start;
+  }
+  .file-size-from { text-align: right; }
+  .file-size-to { text-align: left; }
+  .action-btn-resize {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .action-btn-primary {
+    grid-column: 3;
+    grid-row: 2;
+    width: 32px;
+    min-width: 32px;
+    max-width: 32px;
+    padding: 0;
+  }
+  .action-btn-primary span { display: none; }
+  .pct {
+    grid-column: 4;
+    grid-row: 2;
+    justify-self: stretch;
+    text-align: right;
+    min-width: 0;
+  }
+  .file-meta-status { grid-column: 1 / -1; grid-row: 2; }
+}
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45);
+  display: none; align-items: center; justify-content: center;
+  padding: 16px; padding-bottom: calc(16px + var(--safe-b));
+}
+.modal-backdrop.is-open { display: flex; }
+.modal {
+  width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 18px; padding: 18px; box-shadow: var(--shadow);
+}
+.modal h2 { margin: 0 0 6px; font-size: 1.1rem; }
+.modal-hint { margin: 0 0 14px; color: var(--muted); font-size: .86rem; font-variant-numeric: tabular-nums; }
+.modal-section {
+  margin: 0 0 14px; padding: 12px; border: 1px solid var(--line);
+  border-radius: 12px; background: var(--elevated);
+}
+.modal-section h3 {
+  margin: 0 0 10px; font-size: .8rem; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase; color: var(--muted);
+}
+.resize-row {
+  display: grid; grid-template-columns: 88px 1fr 36px 40px;
+  align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.resize-row:last-child { margin-bottom: 0; }
+.resize-row label { font-size: .88rem; color: var(--ink); }
+.resize-row input[type="number"] {
+  width: 100%; min-height: 40px; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface); padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.resize-row input[type="number"]:focus {
+  outline: none; border-color: var(--accent); box-shadow: var(--focus);
+}
+.resize-unit { font-size: .88rem; color: var(--muted); text-align: center; }
+.lock-btn {
+  width: 40px; height: 40px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface);
+  display: grid; place-items: center; color: var(--muted);
+}
+.lock-btn.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lock-btn svg { width: 18px; height: 18px; }
+.modal-actions { display: flex; gap: 8px; }
+.modal-actions .btn { flex: 1; }
+.btn-ghost { background: transparent; }
 
 .footer-actions {
   margin-top: 14px; display: none; gap: 10px; flex-wrap: wrap; align-items: stretch;
@@ -219,6 +340,12 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
 }
 .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn-accent {
+  background: var(--accent-soft);
+  border-color: rgba(245, 158, 11, .55);
+  color: #f59e0b;
+}
+html[data-theme="dark"] .btn-accent { color: #fbbf24; }
 .btn:disabled { opacity: .45; }
 
 .summary {
@@ -281,7 +408,7 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
     <div class="file-list" id="fileList"></div>
 
     <div class="footer-actions" id="footerActions">
-      <button type="button" class="btn btn-primary" id="downloadAllBtn" disabled>
+      <button type="button" class="btn btn-accent" id="downloadAllBtn" disabled>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>
         <span data-i18n="downloadAll">Download all</span>
       </button>
@@ -291,6 +418,34 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
   </main>
 </div>
 <div class="toast-host" id="toastHost"></div>
+
+<div class="modal-backdrop" id="resizeModal" role="dialog" aria-modal="true" aria-labelledby="resizeTitle">
+  <div class="modal">
+    <h2 id="resizeTitle" data-i18n="resizeTitle">Resize</h2>
+    <p class="modal-hint" id="resizeHint"></p>
+    <div class="modal-section">
+      <h3 data-i18n="resizeSection">Veľkosť</h3>
+      <div class="resize-row">
+        <label for="resizeH" data-i18n="resizeH">Horizontálne</label>
+        <input type="number" id="resizeH" min="10" max="400" step="1" value="100" />
+        <span class="resize-unit">%</span>
+        <button type="button" class="lock-btn is-on" id="aspectLock" aria-pressed="true" title="Aspect ratio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 11V8a4 4 0 018 0v3M7 11h10v9H7z"/></svg>
+        </button>
+      </div>
+      <div class="resize-row">
+        <label for="resizeV" data-i18n="resizeV">Vertikálne</label>
+        <input type="number" id="resizeV" min="10" max="400" step="1" value="100" />
+        <span class="resize-unit">%</span>
+        <span></span>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="resizeCancel" data-i18n="cancel">Zrušiť</button>
+      <button type="button" class="btn btn-primary" id="resizeApply" data-i18n="resizeOk">OK</button>
+    </div>
+  </div>
+</div>
 
 <script type="module">
 try {
@@ -313,13 +468,20 @@ try {
       dropTitle: "Sem pusti WebP, PNG alebo JPEG súbory!",
       dropSub: "Bez limitu počtu ani veľkosti. Komplet offline v prehliadači.",
       downloadAll: "Stiahnuť všetko",
-      saveAll: "Uložiť všetko",
-      download: "stiahnuť",
-      save: "uložiť",
-      waiting: "Čaká",
-      compressing: "Komprimujem",
-      finished: "Hotovo",
+      download: "Stiahnuť",
+      waiting: "Čaká…",
+      compressing: "Komprimujem…",
       failed: "Zlyhalo",
+      original: "Pôvodné",
+      now: "Teraz",
+      resize: "Resize",
+      resizeTitle: "Resize",
+      resizeSection: "Veľkosť",
+      resizeH: "Horizontálne",
+      resizeV: "Vertikálne",
+      resizeOk: "OK",
+      cancel: "Zrušiť",
+      aspectLock: "Pomer strán",
       summary: "Ušetrené",
       total: "spolu",
       badType: "Nepodporovaný formát",
@@ -331,13 +493,20 @@ try {
       dropTitle: "Drop your WebP, PNG or JPEG files here!",
       dropSub: "No count or size limits. Fully offline in your browser.",
       downloadAll: "Download all",
-      saveAll: "Save all",
-      download: "download",
-      save: "save",
-      waiting: "Waiting",
-      compressing: "Compressing",
-      finished: "Finished",
+      download: "Download",
+      waiting: "Waiting…",
+      compressing: "Compressing…",
       failed: "Failed",
+      original: "Original",
+      now: "Now",
+      resize: "Resize",
+      resizeTitle: "Resize",
+      resizeSection: "Size",
+      resizeH: "Horizontal",
+      resizeV: "Vertical",
+      resizeOk: "OK",
+      cancel: "Cancel",
+      aspectLock: "Aspect ratio",
       summary: "Saved",
       total: "total",
       badType: "Unsupported file type",
@@ -356,6 +525,8 @@ try {
   let queueRunning = false;
   let compressApi = null;
   let compressTried = false;
+  let resizeTarget = null;
+  let aspectLocked = true;
 
   const el = {
     drop: document.getElementById("dropZone"),
@@ -367,6 +538,13 @@ try {
     toast: document.getElementById("toastHost"),
     lang: document.getElementById("langToggle"),
     theme: document.getElementById("themeToggle"),
+    resizeModal: document.getElementById("resizeModal"),
+    resizeH: document.getElementById("resizeH"),
+    resizeV: document.getElementById("resizeV"),
+    aspectLock: document.getElementById("aspectLock"),
+    resizeHint: document.getElementById("resizeHint"),
+    resizeCancel: document.getElementById("resizeCancel"),
+    resizeApply: document.getElementById("resizeApply"),
   };
 
   const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.25" fill="currentColor"/><path d="M12 2.75v1.8M12 19.45v1.8M2.75 12h1.8M19.45 12h1.8M5.05 5.05l1.27 1.27M17.68 17.68l1.27 1.27M5.05 18.95l1.27-1.27M17.68 6.32l1.27-1.27" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
@@ -429,20 +607,24 @@ try {
     }
   }
 
-  async function compressOneFile(file) {
+  async function compressOneFile(file, scaleX, scaleY) {
+    const sx = Math.min(4, Math.max(0.1, Number(scaleX) || 1));
+    const sy = Math.min(4, Math.max(0.1, Number(scaleY) || 1));
     const api = await loadCompressApi();
     if (api && api.compressImageFile) {
-      return api.compressImageFile(file, DEFAULT_QUALITY);
+      return api.compressImageFile(file, DEFAULT_QUALITY, { scaleX: sx, scaleY: sy });
     }
     const bitmap = await createImageBitmap(file);
     try {
+      const width = Math.max(1, Math.round(bitmap.width * sx));
+      const height = Math.max(1, Math.round(bitmap.height * sy));
       const canvas = document.createElement("canvas");
-      canvas.width = bitmap.width;
-      canvas.height = bitmap.height;
+      canvas.width = width;
+      canvas.height = height;
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = "#ffffff";
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(bitmap, 0, 0);
+      ctx.fillRect(0, 0, width, height);
+      ctx.drawImage(bitmap, 0, 0, width, height);
       const blob = await new Promise(function (resolve, reject) {
         canvas.toBlob(function (b) { return b ? resolve(b) : reject(new Error("jpeg")); }, "image/jpeg", 0.75);
       });
@@ -450,20 +632,24 @@ try {
       if (!originalBytes || blob.size >= originalBytes) {
         return {
           blob: file,
-          width: canvas.width,
-          height: canvas.height,
+          width: width,
+          height: height,
           originalBytes: originalBytes,
           compressedBytes: originalBytes,
           keptOriginal: true,
+          scaleX: sx,
+          scaleY: sy,
         };
       }
       return {
         blob: blob,
-        width: canvas.width,
-        height: canvas.height,
+        width: width,
+        height: height,
         originalBytes: originalBytes,
         compressedBytes: blob.size,
         keptOriginal: false,
+        scaleX: sx,
+        scaleY: sy,
       };
     } finally {
       bitmap.close();
@@ -515,13 +701,13 @@ try {
     const dark = prefs.theme === "dark";
     el.theme.innerHTML = dark ? ICON_SUN : ICON_MOON;
     el.theme.title = dark ? t("themeToLight") : t("themeToDark");
-    el.downloadAll.querySelector("span").textContent = preferShareSave() ? t("saveAll") : t("downloadAll");
+    el.downloadAll.querySelector("span").textContent = t("downloadAll");
+    if (el.aspectLock) el.aspectLock.title = t("aspectLock");
     renderList();
   }
 
-  function itemSaveLabel() {
-    return preferShareSave() ? t("save") : t("download");
-  }
+  const ICON_RESIZE = '<svg viewBox="0 0 32 32" fill="none" aria-hidden="true" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="15" width="14" height="14"/><polyline points="3,7 3,3 7,3"/><line x1="13" y1="3" x2="22" y2="3" stroke-dasharray="6,6"/><polyline points="25,3 29,3 29,7"/><line x1="29" y1="13" x2="29" y2="22" stroke-dasharray="6,6"/><polyline points="29,25 29,29 25,29"/><circle cx="7" cy="19" r="1"/><polyline points="3,26 10,22 14,25 17,23"/><polyline points="20,7 25,7 25,12"/><line x1="19" y1="13" x2="25" y2="7"/></svg>';
+  const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
 
   function renderList() {
     el.list.innerHTML = "";
@@ -534,65 +720,88 @@ try {
 
     items.forEach(function (item) {
       const row = document.createElement("div");
-      row.className = "file-row";
+      row.className = "file-row" + (item.status === "done" ? " is-done" : "");
 
       const name = document.createElement("div");
       name.className = "name";
       name.textContent = item.name;
       name.title = item.name;
+      row.appendChild(name);
 
-      const orig = document.createElement("div");
-      orig.className = "orig";
-      orig.textContent = formatBytes(item.originalBytes);
-
-      const barWrap = document.createElement("div");
-      barWrap.className = "bar-wrap";
-      const bar = document.createElement("div");
-      bar.className = "bar";
-      if (item.status === "waiting") {
-        bar.classList.add("is-waiting");
-        bar.innerHTML = '<i class="spin" aria-hidden="true"></i><span></span>';
-        bar.querySelector("span").textContent = t("waiting");
-      } else if (item.status === "compressing") {
-        bar.classList.add("is-compressing");
-        bar.textContent = t("compressing");
-      } else if (item.status === "done") {
-        bar.classList.add("is-done");
-        bar.textContent = t("finished");
-      } else if (item.status === "error") {
-        bar.classList.add("is-error");
-        bar.textContent = t("failed");
-      }
-      barWrap.appendChild(bar);
-
-      const neu = document.createElement("div");
-      neu.className = "new";
-      if (item.status === "done") neu.textContent = formatBytes(item.compressedBytes);
-
-      const dl = document.createElement("button");
-      dl.type = "button";
-      dl.className = "dl";
-      dl.textContent = itemSaveLabel();
-      dl.disabled = item.status !== "done";
-      dl.addEventListener("click", async function () {
-        if (!item.blob) return;
-        dl.disabled = true;
-        try {
-          await saveOne(item.blob, item.outName);
-        } finally {
-          dl.disabled = item.status !== "done";
+      if (item.status === "waiting" || item.status === "compressing" || item.status === "error") {
+        const st = document.createElement("div");
+        st.className = "file-meta-status" + (item.status === "error" ? " is-error" : "");
+        st.textContent = item.status === "waiting" ? t("waiting")
+          : item.status === "compressing" ? t("compressing")
+          : t("failed");
+        row.appendChild(st);
+        el.list.appendChild(row);
+      } else {
+        const dims = document.createElement("div");
+        dims.className = "file-dims";
+        const nw = item.natWidth || item.width;
+        const nh = item.natHeight || item.height;
+        if (item.width && item.height) {
+          if (nw && nh && (nw !== item.width || nh !== item.height)) {
+            dims.textContent = item.width + " × " + item.height;
+            dims.title = nw + " × " + nh + " -> " + item.width + " × " + item.height;
+          } else {
+            dims.textContent = item.width + " × " + item.height;
+            dims.title = dims.textContent;
+          }
         }
-      });
+        row.appendChild(dims);
 
-      const pct = document.createElement("div");
-      pct.className = "pct";
-      if (item.status === "done" && item.originalBytes > 0) {
-        const saved = Math.round((1 - item.compressedBytes / item.originalBytes) * 100);
-        pct.textContent = (saved >= 0 ? "-" : "+") + Math.abs(saved) + "%";
+        const sizes = document.createElement("div");
+        sizes.className = "file-sizes";
+        const from = document.createElement("span");
+        from.className = "file-size-from";
+        from.textContent = formatBytes(item.originalBytes);
+        const arrow = document.createElement("span");
+        arrow.className = "file-size-arrow";
+        arrow.textContent = "->";
+        const to = document.createElement("span");
+        to.className = "file-size-to";
+        to.textContent = formatBytes(item.compressedBytes);
+        sizes.append(from, arrow, to);
+        row.appendChild(sizes);
+
+        const resizeBtn = document.createElement("button");
+        resizeBtn.type = "button";
+        resizeBtn.className = "action-btn action-btn-resize";
+        resizeBtn.innerHTML = ICON_RESIZE + "<span></span>";
+        resizeBtn.querySelector("span").textContent = t("resize");
+        resizeBtn.setAttribute("aria-label", t("resize"));
+        resizeBtn.title = t("resize");
+        resizeBtn.addEventListener("click", function () { openResizeModal(item); });
+
+        const dl = document.createElement("button");
+        dl.type = "button";
+        dl.className = "action-btn action-btn-primary";
+        dl.innerHTML = ICON_DOWNLOAD + "<span></span>";
+        dl.querySelector("span").textContent = t("download");
+        dl.setAttribute("aria-label", t("download"));
+        dl.title = t("download");
+        dl.addEventListener("click", async function () {
+          if (!item.blob) return;
+          dl.disabled = true;
+          try {
+            await saveOne(item.blob, item.outName);
+          } finally {
+            dl.disabled = false;
+          }
+        });
+
+        const pct = document.createElement("div");
+        pct.className = "pct";
+        if (item.originalBytes > 0) {
+          const saved = Math.round((1 - item.compressedBytes / item.originalBytes) * 100);
+          pct.textContent = (saved > 0 ? "-" : "") + Math.abs(saved) + "%";
+        }
+
+        row.append(resizeBtn, dl, pct);
+        el.list.appendChild(row);
       }
-
-      row.append(name, orig, barWrap, neu, dl, pct);
-      el.list.appendChild(row);
 
       if (item.status === "done") {
         done++;
@@ -619,6 +828,66 @@ try {
     }
   }
 
+  function clampPct(n) {
+    if (!Number.isFinite(n)) return 100;
+    return Math.min(400, Math.max(10, Math.round(n)));
+  }
+
+  function openResizeModal(item) {
+    resizeTarget = item;
+    const sx = Math.round((item.scaleX != null ? item.scaleX : item.scale || 1) * 100);
+    const sy = Math.round((item.scaleY != null ? item.scaleY : item.scale || 1) * 100);
+    el.resizeH.value = String(sx);
+    el.resizeV.value = String(sy);
+    aspectLocked = sx === sy;
+    el.aspectLock.classList.toggle("is-on", aspectLocked);
+    el.aspectLock.setAttribute("aria-pressed", aspectLocked ? "true" : "false");
+    el.aspectLock.title = t("aspectLock");
+    updateResizeHint();
+    el.resizeModal.classList.add("is-open");
+    el.resizeH.focus();
+    el.resizeH.select();
+  }
+
+  function closeResizeModal() {
+    el.resizeModal.classList.remove("is-open");
+    resizeTarget = null;
+  }
+
+  function updateResizeHint() {
+    if (!resizeTarget) return;
+    let h = clampPct(Number(el.resizeH.value));
+    let v = clampPct(Number(el.resizeV.value));
+    if (aspectLocked) v = h;
+    const nw = resizeTarget.natWidth || resizeTarget.width;
+    const nh = resizeTarget.natHeight || resizeTarget.height;
+    if (!nw || !nh) {
+      el.resizeHint.textContent = "";
+      return;
+    }
+    const w = Math.max(1, Math.round(nw * (h / 100)));
+    const ht = Math.max(1, Math.round(nh * (v / 100)));
+    el.resizeHint.textContent = nw + " × " + nh + " px -> " + w + " × " + ht + " px";
+  }
+
+  function applyResize() {
+    if (!resizeTarget) return;
+    let h = clampPct(Number(el.resizeH.value));
+    let v = clampPct(Number(el.resizeV.value));
+    if (aspectLocked) v = h;
+    const item = resizeTarget;
+    closeResizeModal();
+    item.scaleX = h / 100;
+    item.scaleY = v / 100;
+    item.scale = item.scaleX;
+    item.status = "waiting";
+    item.blob = null;
+    item.compressedBytes = 0;
+    item.keptOriginal = false;
+    renderList();
+    processQueue();
+  }
+
   async function processQueue() {
     if (queueRunning) return;
     queueRunning = true;
@@ -633,12 +902,32 @@ try {
         item.status = "compressing";
         renderList();
         try {
-          const result = await compressOneFile(item.file);
+          const result = await compressOneFile(item.file, item.scaleX || item.scale || 1, item.scaleY || item.scale || 1);
           item.blob = result.blob;
           item.compressedBytes = result.compressedBytes;
           item.originalBytes = result.originalBytes || item.originalBytes;
+          const sx = result.scaleX != null ? result.scaleX : (item.scaleX || 1);
+          const sy = result.scaleY != null ? result.scaleY : (item.scaleY || 1);
+          if (!item.natWidth && result.width) {
+            item.natWidth = Math.max(1, Math.round(result.width / sx));
+            item.natHeight = Math.max(1, Math.round(result.height / sy));
+          }
           item.keptOriginal = !!result.keptOriginal;
-          item.outName = item.keptOriginal ? item.name : jpegNameFrom(item.name);
+          if (item.keptOriginal) {
+            item.scaleX = 1;
+            item.scaleY = 1;
+            item.scale = 1;
+            item.width = item.natWidth || result.width;
+            item.height = item.natHeight || result.height;
+            item.outName = item.name;
+          } else {
+            item.scaleX = sx;
+            item.scaleY = sy;
+            item.scale = sx;
+            item.width = result.width;
+            item.height = result.height;
+            item.outName = jpegNameFrom(item.name);
+          }
           item.status = "done";
         } catch (err) {
           console.error(err);
@@ -669,6 +958,13 @@ try {
         blob: null,
         outName: jpegNameFrom(file.name),
         status: "waiting",
+        scale: 1,
+        scaleX: 1,
+        scaleY: 1,
+        width: 0,
+        height: 0,
+        natWidth: 0,
+        natHeight: 0,
       });
       added++;
     });
@@ -717,6 +1013,30 @@ try {
     } finally {
       el.downloadAll.disabled = false;
     }
+  });
+
+  el.resizeCancel.addEventListener("click", closeResizeModal);
+  el.resizeApply.addEventListener("click", applyResize);
+  el.aspectLock.addEventListener("click", function () {
+    aspectLocked = !aspectLocked;
+    el.aspectLock.classList.toggle("is-on", aspectLocked);
+    el.aspectLock.setAttribute("aria-pressed", aspectLocked ? "true" : "false");
+    if (aspectLocked) el.resizeV.value = el.resizeH.value;
+    updateResizeHint();
+  });
+  el.resizeH.addEventListener("input", function () {
+    if (aspectLocked) el.resizeV.value = el.resizeH.value;
+    updateResizeHint();
+  });
+  el.resizeV.addEventListener("input", function () {
+    if (aspectLocked) el.resizeH.value = el.resizeV.value;
+    updateResizeHint();
+  });
+  el.resizeModal.addEventListener("click", function (e) {
+    if (e.target === el.resizeModal) closeResizeModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && el.resizeModal.classList.contains("is-open")) closeResizeModal();
   });
 
   (function () {

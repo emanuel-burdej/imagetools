@@ -6,19 +6,19 @@ Small browser apps for photos. Open a file, build a collage, compress images, do
 
 ## What you get
 
-- **Collage Maker:** pick how many photos (2 to 10), choose a layout, drop in images, pan/zoom each slot, drag to swap, resize gutters, then export JPEG. Use the download menu for **Download compressed** (stronger MozJPEG). Works on phone and desktop.
-- **Compress Images:** TinyPNG-style drop zone and file list. JPEG/PNG/WebP in, MozJPEG out. No artificial count or size limits. Fully offline.
+- **Collage Maker:** pick photo count and layout on one screen (default 4), drop in images, pan/zoom each slot, drag to swap, resize gutters, then export JPEG. Use **Download compressed** for stronger MozJPEG. Works on phone and desktop.
+- **Compress Images:** drop zone and file list. JPEG/PNG/WebP in, MozJPEG out. No artificial count or size limits. Fully offline.
 
 SK and EN. Dark and light mode. Theme and language are shared across apps.
 
 ## Screenshots
 
 <p>
-<img src="docs/screenshots/collage-maker-step1.png" alt="Step 1 photo count" width="200" />
+<img src="docs/screenshots/collage-maker-layout.png" alt="Collage Maker layout" width="200" />
 &nbsp;
-<img src="docs/screenshots/collage-maker-step2.png" alt="Step 2 layout" width="200" />
+<img src="docs/screenshots/collage-maker-edit.png" alt="Collage Maker edit" width="200" />
 &nbsp;
-<img src="docs/screenshots/collage-maker-step3.png" alt="Step 3 edit and export" width="200" />
+<img src="docs/screenshots/compress-images.png" alt="Compress Images" width="200" />
 </p>
 
 ## Structure
@@ -76,5 +76,3 @@ Compression uses vendored open-source codecs. Attribution and licenses:
 - **[@jsquash/jpeg](https://github.com/jamsinclair/jSquash)** Apache 2.0 → [vendor/jsquash-jpeg/LICENSE](vendor/jsquash-jpeg/LICENSE)
 - **MozJPEG / libjpeg-turbo** (BSD-style) → [vendor/jsquash-jpeg/codec/LICENSE.codec.md](vendor/jsquash-jpeg/codec/LICENSE.codec.md)
 - Vendor note: [vendor/jsquash-jpeg/NOTICE.md](vendor/jsquash-jpeg/NOTICE.md)
-
-Not affiliated with TinyPNG / TinyJPG.

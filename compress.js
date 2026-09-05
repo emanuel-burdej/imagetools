@@ -62,20 +62,30 @@ export function preferShareSave() {
   }
 }
 
-export async function fileToImageData(file) {
+export async function fileToImageData(file, options = {}) {
+  const scaleX = clampScale(options.scaleX != null ? options.scaleX : options.scale);
+  const scaleY = clampScale(options.scaleY != null ? options.scaleY : options.scale);
   const bitmap = await createImageBitmap(file);
   try {
+    const width = Math.max(1, Math.round(bitmap.width * scaleX));
+    const height = Math.max(1, Math.round(bitmap.height * scaleY));
     const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
+    canvas.width = width;
+    canvas.height = height;
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     ctx.fillStyle = "#ffffff";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0);
-    return ctx.getImageData(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    return ctx.getImageData(0, 0, width, height);
   } finally {
     bitmap.close();
   }
+}
+
+function clampScale(scale) {
+  const n = Number(scale);
+  if (!Number.isFinite(n) || n <= 0) return 1;
+  return Math.min(4, Math.max(0.1, n));
 }
 
 async function blobToImageData(blob) {
@@ -151,8 +161,10 @@ export async function imageDataToJpegBlob(imageData, quality = DEFAULT_QUALITY, 
   return encodeTinyLike(imageData, quality);
 }
 
-export async function compressImageFile(file, quality = DEFAULT_QUALITY) {
-  const imageData = await fileToImageData(file);
+export async function compressImageFile(file, quality = DEFAULT_QUALITY, options = {}) {
+  const scaleX = clampScale(options.scaleX != null ? options.scaleX : options.scale);
+  const scaleY = clampScale(options.scaleY != null ? options.scaleY : options.scale);
+  const imageData = await fileToImageData(file, { scaleX, scaleY });
   const originalBytes = file.size || 0;
   const encoded = await imageDataToJpegBlob(imageData, quality, { mode: "tiny" });
   // Never ship a larger file: keep the original bytes as-is.
@@ -164,6 +176,9 @@ export async function compressImageFile(file, quality = DEFAULT_QUALITY) {
       originalBytes,
       compressedBytes: originalBytes,
       keptOriginal: true,
+      scaleX,
+      scaleY,
+      scale: scaleX,
     };
   }
   return {
@@ -173,6 +188,9 @@ export async function compressImageFile(file, quality = DEFAULT_QUALITY) {
     originalBytes,
     compressedBytes: encoded.size,
     keptOriginal: false,
+    scaleX,
+    scaleY,
+    scale: scaleX,
   };
 }
 
