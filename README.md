@@ -34,13 +34,6 @@ ImageTools/
 
 Plain HTML, CSS, and JavaScript. No build step. Open either file in a browser, or use the GitHub Pages link above.
 
-## Quick start
-
-1. Clone or download this repo.
-2. Open `index.html` or `collageMaker.html` in a browser  
-   (or run a static server, e.g. `python3 -m http.server` from this folder).
-3. On mobile, add the page to your home screen if you want an app-like shortcut.
-
 ## Privacy
 
 - Photos are read only via the device file picker.
