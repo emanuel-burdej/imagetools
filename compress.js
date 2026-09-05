@@ -1,6 +1,8 @@
 /**
- * Local MozJPEG compression helpers (vendored @jsquash/jpeg).
- * No network — WASM loads from ./vendor/jsquash-jpeg/
+ * Local MozJPEG compression helpers.
+ * Uses vendored @jsquash/jpeg (Apache 2.0) + MozJPEG WASM.
+ * See THIRD_PARTY.md and vendor/jsquash-jpeg/NOTICE.md.
+ * WASM loads from ./vendor/jsquash-jpeg/ (no network).
  */
 import encode, { init as initJpeg } from "./vendor/jsquash-jpeg/encode.js";
 
@@ -25,8 +27,8 @@ const MOZJPEG_EFFORT = {
   separate_chroma_quality: false,
 };
 
-/** Max mean absolute RGB error (0–255) vs original — stay visually near TinyJPG. */
-const TINY_MAX_MAE = 3.6;
+/** Max mean absolute RGB error (0 to 255) vs original. Slightly stricter than Tiny-aggressive. */
+const TINY_MAX_MAE = 2.8;
 
 let readyPromise = null;
 
@@ -118,7 +120,7 @@ async function encodeAtQuality(imageData, quality) {
  */
 async function encodeTinyLike(imageData, maxQuality = DEFAULT_QUALITY) {
   const hiStart = Math.min(85, Math.max(DEFAULT_QUALITY, maxQuality));
-  let lo = 60;
+  let lo = 68;
   let hi = hiStart;
   let best = null;
 
@@ -151,13 +153,26 @@ export async function imageDataToJpegBlob(imageData, quality = DEFAULT_QUALITY, 
 
 export async function compressImageFile(file, quality = DEFAULT_QUALITY) {
   const imageData = await fileToImageData(file);
-  const blob = await imageDataToJpegBlob(imageData, quality, { mode: "tiny" });
+  const originalBytes = file.size || 0;
+  const encoded = await imageDataToJpegBlob(imageData, quality, { mode: "tiny" });
+  // Never ship a larger file: keep the original bytes as-is.
+  if (!originalBytes || encoded.size >= originalBytes) {
+    return {
+      blob: file,
+      width: imageData.width,
+      height: imageData.height,
+      originalBytes,
+      compressedBytes: originalBytes,
+      keptOriginal: true,
+    };
+  }
   return {
-    blob,
+    blob: encoded,
     width: imageData.width,
     height: imageData.height,
-    originalBytes: file.size || 0,
-    compressedBytes: blob.size,
+    originalBytes,
+    compressedBytes: encoded.size,
+    keptOriginal: false,
   };
 }
 

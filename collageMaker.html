@@ -108,7 +108,11 @@ img { display: block; max-width: 100%; }
   color: var(--muted); border-radius: 8px; padding: 6px 10px;
   font-weight: 700; font-size: .75rem; min-width: 40px;
 }
-.pref-btn.theme-btn { font-size: 1rem; color: var(--ink); }
+.pref-btn.theme-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; color: var(--ink);
+}
+.pref-btn.theme-btn svg { width: 18px; height: 18px; display: block; }
 
 .main {
   flex: 1; width: 100%; max-width: 560px; margin: 0 auto;
@@ -172,9 +176,28 @@ html[data-theme="dark"] .template-preview .slot {
   background: var(--frame); border: 1px solid var(--line); box-shadow: var(--shadow);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
+.collage-stage.is-empty {
+  background: transparent;
+  border: 2px dashed rgba(245, 158, 11, .32);
+  box-shadow: none;
+  min-height: 0;
+  transition: border-color .18s ease, background .18s ease;
+}
+.collage-stage.is-empty:hover {
+  border-color: rgba(245, 158, 11, .55);
+  background: rgba(245, 158, 11, .05);
+}
+.collage-stage.is-empty .collage,
+.collage-stage.is-empty .grid-handles {
+  visibility: hidden;
+  pointer-events: none;
+}
 .collage {
   width: 100%; aspect-ratio: 1; display: grid; position: relative; background: var(--frame);
   gap: 5px; padding: 5px;
+}
+.collage-stage.is-empty .collage {
+  background: transparent;
 }
 .cell {
   position: relative; overflow: hidden; min-width: 0; min-height: 0;
@@ -227,13 +250,32 @@ html[data-theme="dark"] .template-preview .slot {
 
 .add-overlay {
   position: absolute; inset: 0; z-index: 6; display: none;
-  align-items: center; justify-content: center; flex-direction: column; gap: 10px;
-  background: rgba(255,255,255,.72); backdrop-filter: blur(2px);
-  color: var(--ink); font-weight: 700; font-size: .95rem;
+  align-items: center; justify-content: center; padding: 18px;
+  border: 0; cursor: pointer;
+  background: transparent;
 }
-html[data-theme="dark"] .add-overlay { background: rgba(26,27,30,.72); }
 .add-overlay.is-visible { display: flex; }
-.add-overlay span { font-size: .8rem; font-weight: 500; color: var(--muted); }
+.add-overlay-card {
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  width: min(100%, 260px);
+  padding: 28px 22px 24px;
+  border-radius: 18px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ink);
+  transition: transform .15s ease;
+}
+.add-overlay-icon {
+  width: 48px; height: 48px; color: var(--accent); margin-bottom: 6px;
+}
+.add-overlay-card strong {
+  font-size: 1.05rem; font-weight: 700; letter-spacing: -.02em;
+}
+.add-overlay-card span {
+  font-size: .82rem; font-weight: 500; color: var(--muted); text-align: center;
+  line-height: 1.35;
+}
 
 .grid-handles { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
 .handle { position: absolute; pointer-events: none; background: transparent; }
@@ -385,7 +427,7 @@ html[data-theme="dark"] .add-overlay { background: rgba(26,27,30,.72); }
       <div class="nav-center"><div class="step-label" id="stepLabel"></div></div>
       <div class="pref-row">
         <button type="button" class="pref-btn" id="langToggle">SK</button>
-        <button type="button" class="pref-btn theme-btn" id="themeToggle" aria-label="Theme">☾</button>
+        <button type="button" class="pref-btn theme-btn" id="themeToggle" aria-label="Theme"></button>
       </div>
     </div>
   </header>
@@ -406,8 +448,16 @@ html[data-theme="dark"] .add-overlay { background: rgba(26,27,30,.72); }
         <div class="collage" id="collage" role="group"></div>
         <div class="grid-handles" id="gridHandles"></div>
         <button type="button" class="add-overlay" id="addOverlay">
-          <strong data-i18n="tapAdd">Pridať fotky</strong>
-          <span data-i18n="tapAddSub">Vyber jednu alebo viac naraz</span>
+          <span class="add-overlay-card">
+            <svg class="add-overlay-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.75"/>
+              <circle cx="8.5" cy="10" r="1.6" fill="currentColor"/>
+              <path d="M3.8 16.5l4.2-4.2a1.5 1.5 0 012.1 0L14 16l1.4-1.4a1.5 1.5 0 012.1 0l2.7 2.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M17 3v5M14.5 5.5H19.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+            </svg>
+            <strong data-i18n="tapAdd">Pridať fotky</strong>
+            <span data-i18n="tapAddSub">Vyber jednu alebo viac naraz</span>
+          </span>
         </button>
       </div>
       <p class="zoom-hint" id="zoomHint"></p>
@@ -450,7 +500,7 @@ html[data-theme="dark"] .add-overlay { background: rgba(26,27,30,.72); }
 try {
   window.ImageToolsCompress = await import("./compress.js");
 } catch (_) {
-  /* file:// or blocked WASM — collage falls back to canvas JPEG */
+  /* file:// or blocked WASM: collage falls back to canvas JPEG */
 }
 </script>
 <script>
@@ -745,6 +795,9 @@ try {
     return (I18N[prefs.lang] || I18N.sk)[key] ?? I18N.sk[key] ?? key;
   }
 
+  const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.25" fill="currentColor"/><path d="M12 2.75v1.8M12 19.45v1.8M2.75 12h1.8M19.45 12h1.8M5.05 5.05l1.27 1.27M17.68 17.68l1.27 1.27M5.05 18.95l1.27-1.27M17.68 6.32l1.27-1.27" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
+  const ICON_MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 14.05A8.2 8.2 0 0 1 9.95 3.8 8.35 8.35 0 1 0 20.2 14.05z"/></svg>';
+
   function applyI18n() {
     document.documentElement.lang = prefs.lang;
     document.documentElement.setAttribute("data-theme", prefs.theme);
@@ -755,7 +808,7 @@ try {
     });
     el.langToggle.textContent = prefs.lang === "en" ? "EN" : "SK";
     const dark = prefs.theme === "dark";
-    el.themeToggle.textContent = dark ? "☀" : "☾";
+    el.themeToggle.innerHTML = dark ? ICON_SUN : ICON_MOON;
     el.themeToggle.title = dark ? t("themeToLight") : t("themeToDark");
     updateStepLabel();
     if (state.step === 3) {
@@ -1151,6 +1204,7 @@ try {
     const hasEmpty = empties > 0;
     const hasPhoto = state.cells.some((c) => c.src);
     el.addOverlay.classList.toggle("is-visible", allEmpty);
+    el.collageStage.classList.toggle("is-empty", allEmpty);
     el.editorBar.classList.toggle("is-visible", !allEmpty && (hasEmpty || hasPhoto));
     el.addAllBtn.hidden = !hasEmpty;
     el.resizeBtn.disabled = !hasPhoto;
@@ -1756,7 +1810,7 @@ try {
       goStep(step, { fromHistory: true });
       return;
     }
-    // No in-app step left — leave the page by going back again if needed
+    // No in-app step left; leave the page by going back again if needed
     if (state.step > 1) {
       goStep(1, { fromHistory: true, replace: true });
     }

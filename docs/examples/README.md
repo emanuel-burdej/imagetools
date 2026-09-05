@@ -1,6 +1,6 @@
 # Examples & usage
 
-How to run Image Tools locally, use Collage Maker, and publish to GitHub Pages. Style mirrors [FinanceTools](https://github.com/) — plain static files, no build.
+How to run Image Tools locally, use Collage Maker, and publish to GitHub Pages. Style mirrors [FinanceTools](https://github.com/): plain static files, no build.
 
 ## Open locally
 
@@ -12,13 +12,13 @@ python3 -m http.server 8080
 
 Then visit `http://localhost:8080/` or `http://localhost:8080/collageMaker.html`.
 
-You can also double-click `index.html` / `collageMaker.html` — everything is client-side.
+You can also double-click `index.html` / `collageMaker.html`. Everything is client-side.
 
 ## Collage Maker flow
 
 ### 1. Photo count
 
-Choose **2–10**. The app jumps straight to layouts (no Next button).
+Choose **2 to 10**. The app jumps straight to layouts (no Next button).
 
 ### 2. Layout
 
@@ -26,13 +26,13 @@ Tap a template preview. Editor opens immediately.
 
 ### 3. Edit
 
-1. **Add photos** — use the overlay / **Add photos** when slots are empty, or tap an empty slot. Multi-select fills empty slots in order.
-2. **Select** — single tap highlights the slot (frame + edge notches).
-3. **Pan / zoom** — drag inside the photo; pinch or mouse wheel to zoom (including zoom out).
-4. **Swap** — drag one filled photo onto another.
-5. **Replace** — triple-tap a filled photo and pick a new image.
-6. **Resize layout** — with a photo selected, drag near a notch / shared edge; neighboring slots adapt.
-7. **Download** — exports a square PNG from an on-device canvas.
+1. **Add photos:** use the overlay / **Add photos** when slots are empty, or tap an empty slot. Multi-select fills empty slots in order.
+2. **Select:** single tap highlights the slot (frame + edge notches).
+3. **Pan / zoom:** drag inside the photo; pinch or mouse wheel to zoom (including zoom out).
+4. **Swap:** drag one filled photo onto another.
+5. **Replace:** triple-tap a filled photo and pick a new image.
+6. **Resize layout:** with a photo selected, drag near a notch / shared edge; neighboring slots adapt.
+7. **Download:** exports a square JPEG from an on-device canvas.
 
 **Back** (button or mobile system back) returns to the previous step.
 
@@ -67,7 +67,7 @@ Stored in `localStorage` (same keys as the hub):
 cd ImageTools
 git init
 git add .
-git commit -m "Add Image Tools — Collage Maker"
+git commit -m "Add Image Tools Collage Maker"
 git branch -M main
 git remote add origin git@github.com:<USER>/<REPO>.git
 git push -u origin main

@@ -10,55 +10,43 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffffff'/%3E%3Crect x='5' y='5' width='10' height='10' rx='1.5' fill='%23f59e0b'/%3E%3Crect x='17' y='5' width='10' height='10' rx='1.5' fill='%23111827' opacity='.18'/%3E%3Crect x='5' y='17' width='10' height='10' rx='1.5' fill='%23111827' opacity='.18'/%3E%3Crect x='17' y='17' width='10' height='10' rx='1.5' fill='%23f59e0b' opacity='.55'/%3E%3C/svg%3E" />
 <style>
 :root {
-  --bg: #f3f6f8;
+  --bg: #ffffff;
   --surface: #ffffff;
-  --elevated: #f8fafb;
-  --ink: #2b333b;
-  --muted: #7a8792;
-  --line: #d5dde3;
-  --line-2: #eef2f5;
+  --elevated: #f3f4f6;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --line-2: #f3f4f6;
   --accent: #f59e0b;
   --accent-ink: #1a1205;
   --accent-soft: rgba(245, 158, 11, 0.14);
-  --tiny: #8cc63f;
-  --tiny-dark: #6a9a2e;
-  --tiny-bar: #a8e063;
-  --tiny-size: #8cc63f;
   --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --focus: 0 0 0 3px rgba(140, 198, 63, 0.35);
+  --focus: 0 0 0 3px rgba(245, 158, 11, 0.28);
   --nav-bg: rgba(255,255,255,.94);
   --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
   --touch: 48px;
-  --sky-top: #dfeef8;
-  --sky-bot: #f7fafc;
 }
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #1a1b1e;
   --surface: #24262b;
-  --elevated: #2c2e34;
+  --elevated: #32353c;
   --ink: #f5f6f7;
   --muted: #9aa0a6;
   --line: #34373e;
   --line-2: #2c2e34;
   --accent-soft: rgba(245, 158, 11, 0.16);
-  --tiny: #8cc63f;
-  --tiny-dark: #6a9a2e;
-  --tiny-bar: #7ab82e;
-  --tiny-size: #a8e063;
-  --focus: 0 0 0 3px rgba(140, 198, 63, 0.4);
+  --focus: 0 0 0 3px rgba(245, 158, 11, 0.35);
   --nav-bg: rgba(26, 27, 30, .92);
   --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.25);
-  --sky-top: #1a1b1e;
-  --sky-bot: #1a1b1e;
 }
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0; min-height: 100vh; min-height: 100dvh;
   font-family: var(--sans); color: var(--ink);
-  background: linear-gradient(180deg, var(--sky-top), var(--sky-bot));
+  background: var(--bg);
   line-height: 1.4; -webkit-font-smoothing: antialiased;
 }
 button, input { font: inherit; color: inherit; }
@@ -110,7 +98,11 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
   color: var(--muted); border-radius: 8px; padding: 6px 10px;
   font-weight: 700; font-size: .75rem; min-width: 40px;
 }
-.pref-btn.theme-btn { font-size: 1rem; color: var(--ink); background: var(--line-2); }
+.pref-btn.theme-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36px; height: 36px; padding: 0; color: var(--ink); background: var(--line-2);
+}
+.pref-btn.theme-btn svg { width: 18px; height: 18px; display: block; }
 
 .main {
   flex: 1; width: 100%; max-width: 720px; margin: 0 auto;
@@ -118,40 +110,44 @@ button { appearance: none; border: 0; background: transparent; cursor: pointer; 
 }
 
 .drop {
-  border: 2px dashed #9aa7b2;
-  border-radius: 18px;
-  background: rgba(255,255,255,.72);
-  padding: 48px 20px;
+  border: 2px dashed rgba(245, 158, 11, .32);
+  border-radius: 14px;
+  background: transparent;
+  padding: 52px 22px;
   text-align: center;
   cursor: pointer;
-  transition: border-color .15s, background .15s;
+  transition: border-color .18s ease, background .18s ease;
 }
-html[data-theme="dark"] .drop { background: rgba(36,38,43,.85); border-color: #5a616a; }
-.drop.is-drag { border-color: var(--tiny); background: rgba(140,198,63,.1); }
-.drop-icon { width: 56px; height: 56px; margin: 0 auto 14px; color: #4b5563; }
-html[data-theme="dark"] .drop-icon { color: #c5cad1; }
-.drop-title { font-size: 1.15rem; font-weight: 700; color: var(--ink); margin: 0 0 6px; }
-.drop-sub { margin: 0; font-size: .9rem; color: var(--muted); }
+.drop.is-drag,
+.drop:hover {
+  border-color: rgba(245, 158, 11, .55);
+  background: rgba(245, 158, 11, .05);
+}
+.drop-icon { width: 48px; height: 48px; margin: 0 auto 12px; color: var(--accent); }
+.drop-title { font-size: 1.05rem; font-weight: 700; color: var(--ink); margin: 0 0 6px; letter-spacing: -.02em; }
+.drop-sub { margin: 0; font-size: .82rem; font-weight: 500; color: var(--muted); line-height: 1.35; }
 
 .file-list {
-  margin-top: 18px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  overflow: hidden;
+  margin-top: 16px;
+  background: transparent;
+  border: 0;
   display: none;
+  flex-direction: column;
+  gap: 8px;
 }
-.file-list.is-visible { display: block; }
+.file-list.is-visible { display: flex; }
 .file-row {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) auto minmax(120px, 1.4fr) auto auto auto;
   gap: 10px;
   align-items: center;
   padding: 12px 14px;
-  border-bottom: 1px solid var(--line);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
   font-size: .88rem;
 }
-.file-row:last-child { border-bottom: 0; }
 @media (max-width: 640px) {
   .file-row {
     grid-template-columns: 1fr auto;
@@ -169,9 +165,9 @@ html[data-theme="dark"] .drop-icon { color: #c5cad1; }
   .file-row .pct { grid-area: pct; justify-self: end; }
 }
 .name { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.orig, .new { color: var(--tiny-size); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.orig, .new { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .new:empty { display: none; }
-.pct { font-weight: 700; white-space: nowrap; min-width: 3.2em; text-align: right; }
+.pct { font-weight: 700; white-space: nowrap; min-width: 3.2em; text-align: right; color: var(--accent); }
 .pct:empty { display: none; }
 .dl {
   color: var(--ink); text-decoration: underline; font-weight: 600;
@@ -179,31 +175,31 @@ html[data-theme="dark"] .drop-icon { color: #c5cad1; }
 }
 .dl:disabled { opacity: .4; text-decoration: none; }
 .bar-wrap {
-  height: 28px; border-radius: 6px; border: 1px solid var(--line);
+  height: 28px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--elevated); overflow: hidden; position: relative;
   min-width: 100px;
 }
 .bar {
   height: 100%; width: 0; display: flex; align-items: center; justify-content: center;
-  font-size: .78rem; font-weight: 700; color: #1f2a14; transition: width .25s ease;
+  font-size: .78rem; font-weight: 700; color: var(--accent-ink); transition: width .25s ease;
 }
 .bar.is-waiting {
   width: 100%; background: transparent; color: var(--muted); gap: 8px; font-weight: 600;
 }
 .bar.is-compressing {
   width: 100%;
-  color: #fff;
+  color: var(--accent-ink);
   background: repeating-linear-gradient(
     -45deg,
-    var(--tiny-dark),
-    var(--tiny-dark) 10px,
-    var(--tiny) 10px,
-    var(--tiny) 20px
+    #d97706,
+    #d97706 10px,
+    var(--accent) 10px,
+    var(--accent) 20px
   );
   background-size: 28px 28px;
   animation: stripe 0.7s linear infinite;
 }
-.bar.is-done { width: 100%; background: var(--tiny-bar); color: #1f2a14; }
+.bar.is-done { width: 100%; background: var(--accent); color: var(--accent-ink); }
 .bar.is-error { width: 100%; background: #fecaca; color: #991b1b; }
 @keyframes stripe { to { background-position: 28px 0; } }
 .spin {
@@ -213,7 +209,7 @@ html[data-theme="dark"] .drop-icon { color: #c5cad1; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .footer-actions {
-  margin-top: 16px; display: none; gap: 10px; flex-wrap: wrap; align-items: stretch;
+  margin-top: 14px; display: none; gap: 10px; flex-wrap: wrap; align-items: stretch;
 }
 .footer-actions.is-visible { display: flex; }
 .btn {
@@ -222,17 +218,18 @@ html[data-theme="dark"] .drop-icon { color: #c5cad1; }
   border: 1px solid var(--line); background: var(--elevated); color: var(--ink);
 }
 .btn svg { width: 18px; height: 18px; flex-shrink: 0; }
-.btn-primary { background: var(--tiny); border-color: var(--tiny-dark); color: #1f2a14; }
+.btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn:disabled { opacity: .45; }
 
 .summary {
-  margin-top: 14px; display: none;
+  margin-top: 12px; display: none;
   background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
   padding: 14px 16px; text-align: center; font-size: .95rem;
+  box-shadow: var(--shadow);
 }
 .summary.is-visible { display: block; }
-.summary strong { font-size: 1.35rem; margin: 0 6px; }
-.summary .saved { color: var(--tiny-size); font-weight: 700; }
+.summary strong { font-size: 1.35rem; margin: 0 6px; color: var(--accent); }
+.summary .saved { color: var(--muted); font-weight: 700; }
 
 .toast-host {
   position: fixed; left: 16px; right: 16px; bottom: calc(16px + var(--safe-b)); z-index: 80;
@@ -263,21 +260,21 @@ html[data-theme="dark"] .drop-icon { color: #c5cad1; }
       <div class="nav-spacer"></div>
       <div class="pref-row">
         <button type="button" class="pref-btn" id="langToggle">SK</button>
-        <button type="button" class="pref-btn theme-btn" id="themeToggle" aria-label="Theme">☾</button>
+        <button type="button" class="pref-btn theme-btn" id="themeToggle" aria-label="Theme"></button>
       </div>
     </div>
   </header>
 
   <main class="main">
     <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="Drop images">
-      <svg class="drop-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
-        <path d="M32 8v28" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
-        <path d="M22 26l10 10 10-10" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M14 44h36v8H14z" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M20 48h8M32 48h4" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <svg class="drop-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2.5" stroke="currentColor" stroke-width="1.75"/>
+        <circle cx="8.5" cy="10" r="1.6" fill="currentColor"/>
+        <path d="M3.8 16.5l4.2-4.2a1.5 1.5 0 012.1 0L14 16l1.4-1.4a1.5 1.5 0 012.1 0l2.7 2.7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M17 3v5M14.5 5.5H19.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
       </svg>
       <p class="drop-title" data-i18n="dropTitle">Drop your WebP, PNG or JPEG files here!</p>
-      <p class="drop-sub" data-i18n="dropSub">No upload limits — runs fully offline in your browser.</p>
+      <p class="drop-sub" data-i18n="dropSub">No upload limits. Runs fully offline in your browser.</p>
     </div>
     <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp,.jpg,.jpeg,.png,.webp,.gif,.bmp" multiple hidden />
 
@@ -296,336 +293,461 @@ html[data-theme="dark"] .drop-icon { color: #c5cad1; }
 <div class="toast-host" id="toastHost"></div>
 
 <script type="module">
-import {
-  compressImageFile,
-  saveImageBlob,
-  saveImageBlobs,
-  jpegNameFrom,
-  ensureCompressReady,
-  preferShareSave,
-  DEFAULT_QUALITY,
-} from "./compress.js";
-
-const LANG_KEY = "imagetools-lang";
-const THEME_KEY = "imagetools-theme";
-const ACCEPT = /^(image\/(jpeg|png|webp|gif|bmp)|.*\.(jpe?g|png|webp|gif|bmp))$/i;
-
-const I18N = {
-  sk: {
-    dropTitle: "Sem pusti WebP, PNG alebo JPEG súbory!",
-    dropSub: "Bez limitu počtu ani veľkosti — komplet offline v prehliadači.",
-    downloadAll: "Stiahnuť všetko",
-    saveAll: "Uložiť všetko",
-    download: "stiahnuť",
-    save: "uložiť",
-    waiting: "Čaká",
-    compressing: "Komprimujem",
-    finished: "Hotovo",
-    failed: "Zlyhalo",
-    summary: "Ušetrené",
-    total: "spolu",
-    badType: "Nepodporovaný formát",
-    exportFail: "Kompresia zlyhala",
-    themeToDark: "Tmavý režim",
-    themeToLight: "Svetlý režim",
-  },
-  en: {
-    dropTitle: "Drop your WebP, PNG or JPEG files here!",
-    dropSub: "No count or size limits — fully offline in your browser.",
-    downloadAll: "Download all",
-    saveAll: "Save all",
-    download: "download",
-    save: "save",
-    waiting: "Waiting",
-    compressing: "Compressing",
-    finished: "Finished",
-    failed: "Failed",
-    summary: "Saved",
-    total: "total",
-    badType: "Unsupported file type",
-    exportFail: "Compression failed",
-    themeToDark: "Dark mode",
-    themeToLight: "Light mode",
-  },
-};
-
-const prefs = {
-  lang: localStorage.getItem(LANG_KEY) || "sk",
-  theme: localStorage.getItem(THEME_KEY) || "dark",
-};
-
-const items = [];
-let queueRunning = false;
-
-const el = {
-  drop: document.getElementById("dropZone"),
-  input: document.getElementById("fileInput"),
-  list: document.getElementById("fileList"),
-  footer: document.getElementById("footerActions"),
-  downloadAll: document.getElementById("downloadAllBtn"),
-  summary: document.getElementById("summary"),
-  toast: document.getElementById("toastHost"),
-  lang: document.getElementById("langToggle"),
-  theme: document.getElementById("themeToggle"),
-};
-
-function t(key) {
-  return (I18N[prefs.lang] || I18N.sk)[key] ?? I18N.sk[key] ?? key;
+try {
+  window.ImageToolsCompress = await import("./compress.js");
+} catch (_) {
+  /* file:// or blocked WASM: UI still works; compression falls back to canvas JPEG */
 }
-
-function formatBytes(n) {
-  if (!n || n <= 0) return "0 B";
-  if (n < 1024) return n + " B";
-  if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10 * 1024 ? 1 : 0) + " KB";
-  return (n / (1024 * 1024)).toFixed(1) + " MB";
-}
-
-function toast(message, type) {
-  const node = document.createElement("div");
-  node.className = "toast" + (type === "error" ? " is-error" : "");
-  node.textContent = message;
-  el.toast.appendChild(node);
-  setTimeout(() => node.remove(), 2400);
-}
-
-function applyI18n() {
-  document.documentElement.lang = prefs.lang;
-  document.documentElement.setAttribute("data-theme", prefs.theme);
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.content = prefs.theme === "dark" ? "#1a1b1e" : "#ffffff";
-  document.querySelectorAll("[data-i18n]").forEach((node) => {
-    node.textContent = t(node.getAttribute("data-i18n"));
-  });
-  el.lang.textContent = prefs.lang === "en" ? "EN" : "SK";
-  const dark = prefs.theme === "dark";
-  el.theme.textContent = dark ? "☀" : "☾";
-  el.theme.title = dark ? t("themeToLight") : t("themeToDark");
-  const saveLabel = preferShareSave() ? t("saveAll") : t("downloadAll");
-  el.downloadAll.querySelector("span").textContent = saveLabel;
-  renderList();
-}
-
-function itemSaveLabel() {
-  return preferShareSave() ? t("save") : t("download");
-}
-
-function renderList() {
-  el.list.innerHTML = "";
-  el.list.classList.toggle("is-visible", items.length > 0);
-  el.footer.classList.toggle("is-visible", items.length > 0);
-
-  let done = 0;
-  let origSum = 0;
-  let newSum = 0;
-
-  items.forEach((item) => {
-    const row = document.createElement("div");
-    row.className = "file-row";
-
-    const name = document.createElement("div");
-    name.className = "name";
-    name.textContent = item.name;
-    name.title = item.name;
-
-    const orig = document.createElement("div");
-    orig.className = "orig";
-    orig.textContent = formatBytes(item.originalBytes);
-
-    const barWrap = document.createElement("div");
-    barWrap.className = "bar-wrap";
-    const bar = document.createElement("div");
-    bar.className = "bar";
-    if (item.status === "waiting") {
-      bar.classList.add("is-waiting");
-      bar.innerHTML = '<i class="spin" aria-hidden="true"></i><span></span>';
-      bar.querySelector("span").textContent = t("waiting");
-    } else if (item.status === "compressing") {
-      bar.classList.add("is-compressing");
-      bar.textContent = t("compressing");
-    } else if (item.status === "done") {
-      bar.classList.add("is-done");
-      bar.textContent = t("finished");
-    } else if (item.status === "error") {
-      bar.classList.add("is-error");
-      bar.textContent = t("failed");
-    }
-    barWrap.appendChild(bar);
-
-    const neu = document.createElement("div");
-    neu.className = "new";
-    if (item.status === "done") neu.textContent = formatBytes(item.compressedBytes);
-
-    const dl = document.createElement("button");
-    dl.type = "button";
-    dl.className = "dl";
-    dl.textContent = itemSaveLabel();
-    dl.disabled = item.status !== "done";
-    dl.addEventListener("click", async () => {
-      if (!item.blob) return;
-      dl.disabled = true;
-      try {
-        await saveImageBlob(item.blob, item.outName);
-      } finally {
-        dl.disabled = item.status !== "done";
-      }
-    });
-
-    const pct = document.createElement("div");
-    pct.className = "pct";
-    if (item.status === "done" && item.originalBytes > 0) {
-      const saved = Math.round((1 - item.compressedBytes / item.originalBytes) * 100);
-      pct.textContent = (saved >= 0 ? "-" : "+") + Math.abs(saved) + "%";
-    }
-
-    row.append(name, orig, barWrap, neu, dl, pct);
-    el.list.appendChild(row);
-
-    if (item.status === "done") {
-      done++;
-      origSum += item.originalBytes;
-      newSum += item.compressedBytes;
-    }
-  });
-
-  const allBusy = items.some((i) => i.status === "waiting" || i.status === "compressing");
-  const anyDone = items.some((i) => i.status === "done");
-  el.downloadAll.disabled = !anyDone || allBusy;
-
-  if (done > 0) {
-    const savedBytes = Math.max(0, origSum - newSum);
-    const savedPct = origSum > 0 ? Math.round((savedBytes / origSum) * 100) : 0;
-    el.summary.classList.add("is-visible");
-    el.summary.innerHTML =
-      t("summary") +
-      ' <strong>' + savedPct + '%</strong> ' +
-      '<span class="saved">' + formatBytes(savedBytes) + " " + t("total") + "</span>";
-  } else {
-    el.summary.classList.remove("is-visible");
-    el.summary.textContent = "";
-  }
-}
-
-async function processQueue() {
-  if (queueRunning) return;
-  queueRunning = true;
-  try {
-    await ensureCompressReady();
-    for (const item of items) {
-      if (item.status !== "waiting") continue;
-      item.status = "compressing";
-      renderList();
-      try {
-        const result = await compressImageFile(item.file, DEFAULT_QUALITY);
-        item.blob = result.blob;
-        item.compressedBytes = result.compressedBytes;
-        item.originalBytes = result.originalBytes || item.originalBytes;
-        item.outName = jpegNameFrom(item.name);
-        item.status = "done";
-      } catch (err) {
-        console.error(err);
-        item.status = "error";
-      }
-      renderList();
-    }
-  } finally {
-    queueRunning = false;
-  }
-}
-
-function addFiles(fileList) {
-  const files = Array.from(fileList || []);
-  let added = 0;
-  files.forEach((file) => {
-    const okType = ACCEPT.test(file.type) || ACCEPT.test(file.name);
-    if (!okType) {
-      toast(t("badType") + ": " + file.name, "error");
-      return;
-    }
-    items.push({
-      id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8),
-      file,
-      name: file.name,
-      originalBytes: file.size || 0,
-      compressedBytes: 0,
-      blob: null,
-      outName: jpegNameFrom(file.name),
-      status: "waiting",
-    });
-    added++;
-  });
-  if (added) {
-    renderList();
-    processQueue();
-  }
-}
-
-el.drop.addEventListener("click", () => el.input.click());
-el.drop.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" || e.key === " ") {
-    e.preventDefault();
-    el.input.click();
-  }
-});
-el.input.addEventListener("change", () => {
-  addFiles(el.input.files);
-  el.input.value = "";
-});
-
-["dragenter", "dragover"].forEach((evt) => {
-  el.drop.addEventListener(evt, (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    el.drop.classList.add("is-drag");
-  });
-});
-["dragleave", "drop"].forEach((evt) => {
-  el.drop.addEventListener(evt, (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    el.drop.classList.remove("is-drag");
-  });
-});
-el.drop.addEventListener("drop", (e) => {
-  addFiles(e.dataTransfer && e.dataTransfer.files);
-});
-
-el.downloadAll.addEventListener("click", async () => {
-  const ready = items.filter((i) => i.status === "done" && i.blob);
-  if (!ready.length) return;
-  el.downloadAll.disabled = true;
-  try {
-    await saveImageBlobs(ready.map((i) => ({ blob: i.blob, fileName: i.outName })));
-  } finally {
-    el.downloadAll.disabled = false;
-  }
-});
-
+</script>
+<script>
 (function () {
-  const dd = document.getElementById("appDd");
-  const btn = document.getElementById("appDdBtn");
-  const close = () => { dd.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
-  btn.addEventListener("click", (e) => {
-    e.stopPropagation();
-    const open = !dd.classList.contains("open");
-    dd.classList.toggle("open", open);
-    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  "use strict";
+
+  const LANG_KEY = "imagetools-lang";
+  const THEME_KEY = "imagetools-theme";
+  const ACCEPT = /^(image\/(jpeg|png|webp|gif|bmp)|.*\.(jpe?g|png|webp|gif|bmp))$/i;
+  const DEFAULT_QUALITY = 75;
+
+  const I18N = {
+    sk: {
+      dropTitle: "Sem pusti WebP, PNG alebo JPEG súbory!",
+      dropSub: "Bez limitu počtu ani veľkosti. Komplet offline v prehliadači.",
+      downloadAll: "Stiahnuť všetko",
+      saveAll: "Uložiť všetko",
+      download: "stiahnuť",
+      save: "uložiť",
+      waiting: "Čaká",
+      compressing: "Komprimujem",
+      finished: "Hotovo",
+      failed: "Zlyhalo",
+      summary: "Ušetrené",
+      total: "spolu",
+      badType: "Nepodporovaný formát",
+      exportFail: "Kompresia zlyhala",
+      themeToDark: "Tmavý režim",
+      themeToLight: "Svetlý režim",
+    },
+    en: {
+      dropTitle: "Drop your WebP, PNG or JPEG files here!",
+      dropSub: "No count or size limits. Fully offline in your browser.",
+      downloadAll: "Download all",
+      saveAll: "Save all",
+      download: "download",
+      save: "save",
+      waiting: "Waiting",
+      compressing: "Compressing",
+      finished: "Finished",
+      failed: "Failed",
+      summary: "Saved",
+      total: "total",
+      badType: "Unsupported file type",
+      exportFail: "Compression failed",
+      themeToDark: "Dark mode",
+      themeToLight: "Light mode",
+    },
+  };
+
+  const prefs = {
+    lang: localStorage.getItem(LANG_KEY) || "sk",
+    theme: localStorage.getItem(THEME_KEY) || "dark",
+  };
+
+  const items = [];
+  let queueRunning = false;
+  let compressApi = null;
+  let compressTried = false;
+
+  const el = {
+    drop: document.getElementById("dropZone"),
+    input: document.getElementById("fileInput"),
+    list: document.getElementById("fileList"),
+    footer: document.getElementById("footerActions"),
+    downloadAll: document.getElementById("downloadAllBtn"),
+    summary: document.getElementById("summary"),
+    toast: document.getElementById("toastHost"),
+    lang: document.getElementById("langToggle"),
+    theme: document.getElementById("themeToggle"),
+  };
+
+  const ICON_SUN = '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="4.25" fill="currentColor"/><path d="M12 2.75v1.8M12 19.45v1.8M2.75 12h1.8M19.45 12h1.8M5.05 5.05l1.27 1.27M17.68 17.68l1.27 1.27M5.05 18.95l1.27-1.27M17.68 6.32l1.27-1.27" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>';
+  const ICON_MOON = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.2 14.05A8.2 8.2 0 0 1 9.95 3.8 8.35 8.35 0 1 0 20.2 14.05z"/></svg>';
+
+  function t(key) {
+    return (I18N[prefs.lang] || I18N.sk)[key] || I18N.sk[key] || key;
+  }
+
+  function formatBytes(n) {
+    if (!n || n <= 0) return "0 B";
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10 * 1024 ? 1 : 0) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function jpegNameFrom(originalName) {
+    const base = String(originalName || "image").replace(/\.[^.]+$/, "");
+    return (base || "image") + ".jpg";
+  }
+
+  function isIOS() {
+    const ua = navigator.userAgent || "";
+    if (/iPad|iPhone|iPod/.test(ua)) return true;
+    return navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1;
+  }
+
+  function preferShareSave() {
+    if (!isIOS()) return false;
+    try {
+      const probe = new File([new Uint8Array([255, 216, 255])], "t.jpg", { type: "image/jpeg" });
+      return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [probe] }));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function toast(message, type) {
+    const node = document.createElement("div");
+    node.className = "toast" + (type === "error" ? " is-error" : "");
+    node.textContent = message;
+    el.toast.appendChild(node);
+    setTimeout(function () { node.remove(); }, 2400);
+  }
+
+  async function loadCompressApi() {
+    if (compressApi) return compressApi;
+    if (compressTried) return null;
+    compressTried = true;
+    if (window.ImageToolsCompress) {
+      compressApi = window.ImageToolsCompress;
+      return compressApi;
+    }
+    try {
+      compressApi = await import("./compress.js");
+      return compressApi;
+    } catch (_) {
+      compressApi = null;
+      return null;
+    }
+  }
+
+  async function compressOneFile(file) {
+    const api = await loadCompressApi();
+    if (api && api.compressImageFile) {
+      return api.compressImageFile(file, DEFAULT_QUALITY);
+    }
+    const bitmap = await createImageBitmap(file);
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = bitmap.width;
+      canvas.height = bitmap.height;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0);
+      const blob = await new Promise(function (resolve, reject) {
+        canvas.toBlob(function (b) { return b ? resolve(b) : reject(new Error("jpeg")); }, "image/jpeg", 0.75);
+      });
+      const originalBytes = file.size || 0;
+      if (!originalBytes || blob.size >= originalBytes) {
+        return {
+          blob: file,
+          width: canvas.width,
+          height: canvas.height,
+          originalBytes: originalBytes,
+          compressedBytes: originalBytes,
+          keptOriginal: true,
+        };
+      }
+      return {
+        blob: blob,
+        width: canvas.width,
+        height: canvas.height,
+        originalBytes: originalBytes,
+        compressedBytes: blob.size,
+        keptOriginal: false,
+      };
+    } finally {
+      bitmap.close();
+    }
+  }
+
+  async function saveOne(blob, fileName) {
+    const api = await loadCompressApi();
+    if (api && api.saveImageBlob) return api.saveImageBlob(blob, fileName);
+    const file = new File([blob], fileName, { type: blob.type || "image/jpeg" });
+    if (preferShareSave()) {
+      try {
+        await navigator.share({ files: [file] });
+        return "shared";
+      } catch (err) {
+        if (err && err.name === "AbortError") return "aborted";
+      }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2500);
+    return "downloaded";
+  }
+
+  async function saveMany(list) {
+    const api = await loadCompressApi();
+    if (api && api.saveImageBlobs) return api.saveImageBlobs(list);
+    for (let i = 0; i < list.length; i++) {
+      await saveOne(list[i].blob, list[i].fileName);
+      await new Promise(function (r) { setTimeout(r, 180); });
+    }
+    return "downloaded";
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = prefs.lang;
+    document.documentElement.setAttribute("data-theme", prefs.theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = prefs.theme === "dark" ? "#1a1b1e" : "#ffffff";
+    document.querySelectorAll("[data-i18n]").forEach(function (node) {
+      node.textContent = t(node.getAttribute("data-i18n"));
+    });
+    el.lang.textContent = prefs.lang === "en" ? "EN" : "SK";
+    const dark = prefs.theme === "dark";
+    el.theme.innerHTML = dark ? ICON_SUN : ICON_MOON;
+    el.theme.title = dark ? t("themeToLight") : t("themeToDark");
+    el.downloadAll.querySelector("span").textContent = preferShareSave() ? t("saveAll") : t("downloadAll");
+    renderList();
+  }
+
+  function itemSaveLabel() {
+    return preferShareSave() ? t("save") : t("download");
+  }
+
+  function renderList() {
+    el.list.innerHTML = "";
+    el.list.classList.toggle("is-visible", items.length > 0);
+    el.footer.classList.toggle("is-visible", items.length > 0);
+
+    let done = 0;
+    let origSum = 0;
+    let newSum = 0;
+
+    items.forEach(function (item) {
+      const row = document.createElement("div");
+      row.className = "file-row";
+
+      const name = document.createElement("div");
+      name.className = "name";
+      name.textContent = item.name;
+      name.title = item.name;
+
+      const orig = document.createElement("div");
+      orig.className = "orig";
+      orig.textContent = formatBytes(item.originalBytes);
+
+      const barWrap = document.createElement("div");
+      barWrap.className = "bar-wrap";
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      if (item.status === "waiting") {
+        bar.classList.add("is-waiting");
+        bar.innerHTML = '<i class="spin" aria-hidden="true"></i><span></span>';
+        bar.querySelector("span").textContent = t("waiting");
+      } else if (item.status === "compressing") {
+        bar.classList.add("is-compressing");
+        bar.textContent = t("compressing");
+      } else if (item.status === "done") {
+        bar.classList.add("is-done");
+        bar.textContent = t("finished");
+      } else if (item.status === "error") {
+        bar.classList.add("is-error");
+        bar.textContent = t("failed");
+      }
+      barWrap.appendChild(bar);
+
+      const neu = document.createElement("div");
+      neu.className = "new";
+      if (item.status === "done") neu.textContent = formatBytes(item.compressedBytes);
+
+      const dl = document.createElement("button");
+      dl.type = "button";
+      dl.className = "dl";
+      dl.textContent = itemSaveLabel();
+      dl.disabled = item.status !== "done";
+      dl.addEventListener("click", async function () {
+        if (!item.blob) return;
+        dl.disabled = true;
+        try {
+          await saveOne(item.blob, item.outName);
+        } finally {
+          dl.disabled = item.status !== "done";
+        }
+      });
+
+      const pct = document.createElement("div");
+      pct.className = "pct";
+      if (item.status === "done" && item.originalBytes > 0) {
+        const saved = Math.round((1 - item.compressedBytes / item.originalBytes) * 100);
+        pct.textContent = (saved >= 0 ? "-" : "+") + Math.abs(saved) + "%";
+      }
+
+      row.append(name, orig, barWrap, neu, dl, pct);
+      el.list.appendChild(row);
+
+      if (item.status === "done") {
+        done++;
+        origSum += item.originalBytes;
+        newSum += item.compressedBytes;
+      }
+    });
+
+    const allBusy = items.some(function (i) { return i.status === "waiting" || i.status === "compressing"; });
+    const anyDone = items.some(function (i) { return i.status === "done"; });
+    el.downloadAll.disabled = !anyDone || allBusy;
+
+    if (done > 0) {
+      const savedBytes = Math.max(0, origSum - newSum);
+      const savedPct = origSum > 0 ? Math.round((savedBytes / origSum) * 100) : 0;
+      el.summary.classList.add("is-visible");
+      el.summary.innerHTML =
+        t("summary") +
+        " <strong>" + savedPct + "%</strong> " +
+        '<span class="saved">' + formatBytes(savedBytes) + " " + t("total") + "</span>";
+    } else {
+      el.summary.classList.remove("is-visible");
+      el.summary.textContent = "";
+    }
+  }
+
+  async function processQueue() {
+    if (queueRunning) return;
+    queueRunning = true;
+    try {
+      const api = await loadCompressApi();
+      if (api && api.ensureCompressReady) {
+        try { await api.ensureCompressReady(); } catch (_) {}
+      }
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.status !== "waiting") continue;
+        item.status = "compressing";
+        renderList();
+        try {
+          const result = await compressOneFile(item.file);
+          item.blob = result.blob;
+          item.compressedBytes = result.compressedBytes;
+          item.originalBytes = result.originalBytes || item.originalBytes;
+          item.keptOriginal = !!result.keptOriginal;
+          item.outName = item.keptOriginal ? item.name : jpegNameFrom(item.name);
+          item.status = "done";
+        } catch (err) {
+          console.error(err);
+          item.status = "error";
+        }
+        renderList();
+      }
+    } finally {
+      queueRunning = false;
+    }
+  }
+
+  function addFiles(fileList) {
+    const files = Array.from(fileList || []);
+    let added = 0;
+    files.forEach(function (file) {
+      const okType = ACCEPT.test(file.type) || ACCEPT.test(file.name);
+      if (!okType) {
+        toast(t("badType") + ": " + file.name, "error");
+        return;
+      }
+      items.push({
+        id: String(Date.now()) + "-" + Math.random().toString(36).slice(2, 8),
+        file: file,
+        name: file.name,
+        originalBytes: file.size || 0,
+        compressedBytes: 0,
+        blob: null,
+        outName: jpegNameFrom(file.name),
+        status: "waiting",
+      });
+      added++;
+    });
+    if (added) {
+      renderList();
+      processQueue();
+    }
+  }
+
+  el.drop.addEventListener("click", function () { el.input.click(); });
+  el.drop.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      el.input.click();
+    }
   });
-  document.addEventListener("click", close);
+  el.input.addEventListener("change", function () {
+    addFiles(el.input.files);
+    el.input.value = "";
+  });
+
+  ["dragenter", "dragover"].forEach(function (evt) {
+    el.drop.addEventListener(evt, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      el.drop.classList.add("is-drag");
+    });
+  });
+  ["dragleave", "drop"].forEach(function (evt) {
+    el.drop.addEventListener(evt, function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      el.drop.classList.remove("is-drag");
+    });
+  });
+  el.drop.addEventListener("drop", function (e) {
+    addFiles(e.dataTransfer && e.dataTransfer.files);
+  });
+
+  el.downloadAll.addEventListener("click", async function () {
+    const ready = items.filter(function (i) { return i.status === "done" && i.blob; });
+    if (!ready.length) return;
+    el.downloadAll.disabled = true;
+    try {
+      await saveMany(ready.map(function (i) { return { blob: i.blob, fileName: i.outName }; }));
+    } finally {
+      el.downloadAll.disabled = false;
+    }
+  });
+
+  (function () {
+    const dd = document.getElementById("appDd");
+    const btn = document.getElementById("appDdBtn");
+    const close = function () {
+      dd.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    };
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      const open = !dd.classList.contains("open");
+      dd.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", close);
+  })();
+
+  el.lang.addEventListener("click", function () {
+    prefs.lang = prefs.lang === "sk" ? "en" : "sk";
+    localStorage.setItem(LANG_KEY, prefs.lang);
+    applyI18n();
+  });
+  el.theme.addEventListener("click", function () {
+    prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, prefs.theme);
+    applyI18n();
+  });
+
+  applyI18n();
 })();
-
-el.lang.addEventListener("click", () => {
-  prefs.lang = prefs.lang === "sk" ? "en" : "sk";
-  localStorage.setItem(LANG_KEY, prefs.lang);
-  applyI18n();
-});
-el.theme.addEventListener("click", () => {
-  prefs.theme = prefs.theme === "dark" ? "light" : "dark";
-  localStorage.setItem(THEME_KEY, prefs.theme);
-  applyI18n();
-});
-
-ensureCompressReady().catch((err) => console.error(err));
-applyI18n();
 </script>
 </body>
 </html>
