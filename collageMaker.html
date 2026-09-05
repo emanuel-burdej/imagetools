@@ -165,6 +165,7 @@ html[data-theme="dark"] .template-preview .slot {
 .chip.primary {
   background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
 }
+.chip:disabled { opacity: .4; cursor: not-allowed; }
 
 .collage-stage {
   position: relative; border-radius: 14px; overflow: hidden;
@@ -248,15 +249,15 @@ html[data-theme="dark"] .add-overlay { background: rgba(26,27,30,.72); }
   min-height: var(--touch); border-radius: 12px; padding: 0 14px; font-weight: 650;
   display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1;
 }
+.btn svg { width: 18px; height: 18px; flex-shrink: 0; }
 .btn:active { transform: scale(0.98); }
 .btn:disabled { opacity: .4; }
 .btn-ghost { background: var(--elevated); border: 1px solid var(--line); color: var(--ink); flex: 0 0 auto; min-width: var(--touch); }
 .btn-primary { background: var(--accent); color: var(--accent-ink); }
-.btn-danger { background: var(--danger-soft); color: #b91c1c; border: 1px solid rgba(239,68,68,.35); }
-html[data-theme="dark"] .btn-danger { color: #fecaca; }
 
 .zoom-hint {
-  margin-top: 8px; font-size: .75rem; color: var(--muted); display: none;
+  margin-top: 8px; font-size: .8rem; color: var(--muted); display: none;
+  font-variant-numeric: tabular-nums;
 }
 .zoom-hint.is-visible { display: block; }
 
@@ -273,7 +274,7 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
 
 .modal-backdrop {
   position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45);
-  display: none; align-items: flex-end; justify-content: center;
+  display: none; align-items: center; justify-content: center;
   padding: 16px; padding-bottom: calc(16px + var(--safe-b));
 }
 .modal-backdrop.is-open { display: flex; }
@@ -284,6 +285,56 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
 .modal h2 { margin: 0 0 8px; font-size: 1.1rem; }
 .modal p { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
 .modal-actions { display: flex; gap: 8px; }
+.modal-section {
+  margin: 0 0 14px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--elevated);
+}
+.modal-section h3 {
+  margin: 0 0 10px;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.resize-row {
+  display: grid;
+  grid-template-columns: 88px 1fr 36px 40px;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.resize-row:last-child { margin-bottom: 0; }
+.resize-row label { font-size: .88rem; color: var(--ink); }
+.resize-row input[type="number"] {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 0 10px;
+  font-variant-numeric: tabular-nums;
+}
+.resize-row input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus);
+}
+.resize-unit { font-size: .88rem; color: var(--muted); text-align: center; }
+.lock-btn {
+  width: 40px; height: 40px; border-radius: 8px;
+  border: 1px solid var(--line); background: var(--surface);
+  display: grid; place-items: center; color: var(--muted);
+}
+.lock-btn.is-on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.lock-btn svg { width: 18px; height: 18px; }
 
 .drag-ghost {
   position: fixed; z-index: 120; pointer-events: none; width: 72px; height: 72px;
@@ -325,6 +376,7 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     <section class="step" id="step3">
       <div class="editor-bar" id="editorBar">
         <button type="button" class="chip primary" id="addAllBtn" data-i18n="addPhotos">Pridať fotky</button>
+        <button type="button" class="chip" id="resizeBtn" data-i18n="resize">Resize</button>
       </div>
       <div class="collage-stage" id="collageStage">
         <div class="collage" id="collage" role="group"></div>
@@ -334,7 +386,7 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
           <span data-i18n="tapAddSub">Vyber jednu alebo viac naraz</span>
         </button>
       </div>
-      <p class="zoom-hint" id="zoomHint" data-i18n="zoomHint"></p>
+      <p class="zoom-hint" id="zoomHint"></p>
     </section>
     <div class="actions" id="bottomActions"></div>
   </main>
@@ -343,13 +395,29 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
 <input type="file" id="fileInput" accept="image/*" />
 <input type="file" id="fileInputMulti" accept="image/*" multiple />
 <div class="toast-host" id="toastHost" aria-live="polite"></div>
-<div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+<div class="modal-backdrop" id="resizeModal" role="dialog" aria-modal="true" aria-labelledby="resizeTitle">
   <div class="modal">
-    <h2 data-i18n="resetTitle">Začať nanovo?</h2>
-    <p data-i18n="resetBody">Aktuálna koláž sa stratí.</p>
+    <h2 id="resizeTitle" data-i18n="resizeTitle">Resize</h2>
+    <div class="modal-section">
+      <h3 data-i18n="resizeSection">Veľkosť</h3>
+      <div class="resize-row">
+        <label for="resizeH" data-i18n="resizeH">Horizontálne</label>
+        <input type="number" id="resizeH" min="10" max="400" step="1" value="100" />
+        <span class="resize-unit">%</span>
+        <button type="button" class="lock-btn is-on" id="aspectLock" aria-pressed="true" title="Aspect ratio">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 11V8a4 4 0 018 0v3M7 11h10v9H7z"/></svg>
+        </button>
+      </div>
+      <div class="resize-row">
+        <label for="resizeV" data-i18n="resizeV">Vertikálne</label>
+        <input type="number" id="resizeV" min="10" max="400" step="1" value="100" />
+        <span class="resize-unit">%</span>
+        <span></span>
+      </div>
+    </div>
     <div class="modal-actions">
-      <button type="button" class="btn btn-ghost" id="resetCancel" data-i18n="cancel">Zrušiť</button>
-      <button type="button" class="btn btn-danger" id="resetConfirm" data-i18n="reset">Reset</button>
+      <button type="button" class="btn btn-ghost" id="resizeCancel" data-i18n="cancel">Zrušiť</button>
+      <button type="button" class="btn btn-primary" id="resizeApply" data-i18n="resizeOk">OK</button>
     </div>
   </div>
 </div>
@@ -364,7 +432,7 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
   const THEME_KEY = "imagetools-theme";
   const EXPORT_SIZE = 1600;
   const MIN_TRACK = 0.35;
-  const MIN_SCALE = 0.4;
+  const MIN_SCALE = 0.1;
   const MAX_SCALE = 4;
 
   const I18N = {
@@ -375,19 +443,25 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
       addPhotos: "Pridať fotky",
       tapAdd: "Pridať fotky",
       tapAddSub: "Vyber jednu alebo viac naraz",
-      zoomHint: "1× klik = výber · potiahni na inú = výmena · 3× klik = iná fotka · koliesko/pinch = zoom",
+      resize: "Resize",
+      resizeTitle: "Resize",
+      resizeSection: "Veľkosť",
+      resizeH: "Horizontálne",
+      resizeV: "Vertikálne",
+      resizeOk: "OK",
+      sizeLabel: "Veľkosť",
       back: "Späť",
-      reset: "Reset",
       download: "Stiahnuť",
+      share: "Uložiť",
       exporting: "…",
+      sharing: "…",
       cancel: "Zrušiť",
-      resetTitle: "Začať nanovo?",
-      resetBody: "Aktuálna koláž sa stratí.",
       themeToDark: "Tmavý režim",
       themeToLight: "Svetlý režim",
       added: "Hotovo",
       swapped: "Vymenené",
       replaced: "Fotka nahradená",
+      shared: "V Share zvoľ „Uložiť do fotiek“",
       exported: "Stiahnuté",
       exportFail: "Export zlyhal",
       needPhoto: "Chýbajú fotky",
@@ -403,19 +477,25 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
       addPhotos: "Add photos",
       tapAdd: "Add photos",
       tapAddSub: "Pick one or more at once",
-      zoomHint: "1× click = select · drag onto another = swap · 3× click = replace · wheel/pinch = zoom",
+      resize: "Resize",
+      resizeTitle: "Resize",
+      resizeSection: "Size",
+      resizeH: "Horizontal",
+      resizeV: "Vertical",
+      resizeOk: "OK",
+      sizeLabel: "Size",
       back: "Back",
-      reset: "Reset",
       download: "Download",
+      share: "Save",
       exporting: "…",
+      sharing: "…",
       cancel: "Cancel",
-      resetTitle: "Start over?",
-      resetBody: "The current collage will be lost.",
       themeToDark: "Dark mode",
       themeToLight: "Light mode",
       added: "Done",
       swapped: "Swapped",
       replaced: "Photo replaced",
+      shared: "In Share, choose Save Image",
       exported: "Saved",
       exportFail: "Export failed",
       needPhoto: "Add photos first",
@@ -513,7 +593,14 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     cells: [],
     activeCell: null,
     busy: false,
+    exportScaleX: 1,
+    exportScaleY: 1,
   };
+
+  let lastEstimateBytes = null;
+  let lastEstimateKey = "";
+  let sizeEstimateTimer = null;
+  let sizeEstimateToken = 0;
 
   const el = {
     stepLabel: document.getElementById("stepLabel"),
@@ -533,17 +620,22 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     langToggle: document.getElementById("langToggle"),
     themeToggle: document.getElementById("themeToggle"),
     addAllBtn: document.getElementById("addAllBtn"),
+    resizeBtn: document.getElementById("resizeBtn"),
     editorBar: document.getElementById("editorBar"),
     zoomHint: document.getElementById("zoomHint"),
-    resetModal: document.getElementById("resetModal"),
-    resetCancel: document.getElementById("resetCancel"),
-    resetConfirm: document.getElementById("resetConfirm"),
+    resizeModal: document.getElementById("resizeModal"),
+    resizeH: document.getElementById("resizeH"),
+    resizeV: document.getElementById("resizeV"),
+    aspectLock: document.getElementById("aspectLock"),
+    resizeCancel: document.getElementById("resizeCancel"),
+    resizeApply: document.getElementById("resizeApply"),
   };
 
   let pendingReplaceIndex = null;
   let multiFillFrom = 0;
   let tapTracker = { index: null, count: 0, at: 0 };
   let dragGhost = null;
+  let aspectLocked = true;
 
   function t(key) {
     return (I18N[prefs.lang] || I18N.sk)[key] ?? I18N.sk[key] ?? key;
@@ -562,7 +654,10 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     el.themeToggle.textContent = dark ? "☀" : "☾";
     el.themeToggle.title = dark ? t("themeToLight") : t("themeToDark");
     updateStepLabel();
-    if (state.step === 3) renderBottom();
+    if (state.step === 3) {
+      renderBottom();
+      updateSizeHint();
+    }
   }
 
   function toast(message, type) {
@@ -582,7 +677,99 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
   }
 
   function createEmptyCell() {
-    return { src: null, objectUrl: null, naturalW: 0, naturalH: 0, scale: 1, x: 0, y: 0, loading: false };
+    return {
+      src: null, objectUrl: null, naturalW: 0, naturalH: 0, byteSize: 0,
+      scaleX: 1, scaleY: 1, x: 0, y: 0, loading: false,
+    };
+  }
+
+  function cellScaleX(cell) { return cell.scaleX != null ? cell.scaleX : (cell.scale || 1); }
+  function cellScaleY(cell) { return cell.scaleY != null ? cell.scaleY : (cell.scale || 1); }
+
+  function formatBytes(n) {
+    if (!n || n <= 0) return null;
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10 * 1024 ? 1 : 0) + " KB";
+    return (n / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function exportDimensions() {
+    const w = Math.round(EXPORT_SIZE * state.exportScaleX);
+    const h = Math.round(EXPORT_SIZE * state.exportScaleY);
+    return {
+      w: clamp(w, Math.round(EXPORT_SIZE * 0.1), Math.round(EXPORT_SIZE * 4)),
+      h: clamp(h, Math.round(EXPORT_SIZE * 0.1), Math.round(EXPORT_SIZE * 4)),
+    };
+  }
+
+  function collageContentKey() {
+    const { w, h } = exportDimensions();
+    const cells = state.cells.map((c) => {
+      if (!c || !c.src) return "";
+      return [
+        c.src,
+        cellScaleX(c).toFixed(3),
+        cellScaleY(c).toFixed(3),
+        Number(c.x || 0).toFixed(1),
+        Number(c.y || 0).toFixed(1),
+      ].join(":");
+    }).join(",");
+    return [
+      w + "x" + h,
+      state.colWeights.join(","),
+      state.rowWeights.join(","),
+      state.areas.join("|"),
+      cells,
+    ].join(";");
+  }
+
+  function paintSizeHint() {
+    const hasPhoto = state.cells.some((c) => c.src);
+    el.zoomHint.classList.toggle("is-visible", hasPhoto && state.step === 3);
+    if (!hasPhoto || state.step !== 3) {
+      el.zoomHint.textContent = "";
+      return;
+    }
+    const { w, h } = exportDimensions();
+    const sx = Math.round(state.exportScaleX * 100);
+    const sy = Math.round(state.exportScaleY * 100);
+    const pct = sx === sy ? sx + "%" : sx + "% × " + sy + "%";
+    const bytes = formatBytes(lastEstimateBytes);
+    el.zoomHint.textContent = [w + " × " + h + " px", bytes, pct].filter(Boolean).join(" · ");
+  }
+
+  function updateSizeHint() {
+    const key = collageContentKey();
+    if (key !== lastEstimateKey) {
+      lastEstimateKey = key;
+      lastEstimateBytes = null;
+      scheduleSizeEstimate();
+    }
+    paintSizeHint();
+  }
+
+  function scheduleSizeEstimate() {
+    if (state.step !== 3 || !state.cells.some((c) => c.src)) return;
+    clearTimeout(sizeEstimateTimer);
+    sizeEstimateTimer = setTimeout(runSizeEstimate, 350);
+  }
+
+  async function runSizeEstimate() {
+    if (state.step !== 3 || !state.cells.some((c) => c.src)) return;
+    const token = ++sizeEstimateToken;
+    const key = collageContentKey();
+    try {
+      const { w, h } = exportDimensions();
+      const canvas = await composeCanvas(w, h);
+      if (token !== sizeEstimateToken) return;
+      const blob = await new Promise((resolve) => {
+        canvas.toBlob((b) => resolve(b), "image/png");
+      });
+      if (token !== sizeEstimateToken || key !== collageContentKey()) return;
+      lastEstimateBytes = blob ? blob.size : null;
+      lastEstimateKey = key;
+      paintSizeHint();
+    } catch (_) {}
   }
 
   function revokeCell(cell) {
@@ -657,25 +844,44 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     goStep(state.step - 1, { replace: true });
   }
 
+  const ICON_BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>';
+  const ICON_DOWNLOAD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg>';
+
+  function setExportBusy(busy) {
+    const dl = document.getElementById("downloadBtn");
+    if (!dl) return;
+    dl.disabled = busy;
+    const label = busy ? t("exporting") : t("download");
+    const span = dl.querySelector("[data-label]");
+    if (span) span.textContent = label;
+    else dl.textContent = label;
+  }
+
   function renderBottom() {
     const wrap = el.bottomActions;
     wrap.innerHTML = "";
     wrap.classList.toggle("is-visible", state.step > 1);
     if (state.step === 1) return;
     if (state.step === 2) {
-      wrap.appendChild(makeBtn(t("back"), "btn-ghost", () => goBackStep()));
+      wrap.appendChild(makeBtn(t("back"), "btn-ghost", () => goBackStep(), ICON_BACK));
       return;
     }
-    wrap.appendChild(makeBtn(t("back"), "btn-ghost", () => goBackStep()));
-    wrap.appendChild(makeBtn(t("reset"), "btn-ghost", () => el.resetModal.classList.add("is-open")));
-    const dl = makeBtn(t("download"), "btn-primary", () => exportCollage());
-    dl.id = "exportBtn";
+    wrap.appendChild(makeBtn(t("back"), "btn-ghost", () => goBackStep(), ICON_BACK));
+    const dl = makeBtn(t("download"), "btn-primary", () => exportCollage(), ICON_DOWNLOAD);
+    dl.id = "downloadBtn";
     wrap.appendChild(dl);
   }
 
-  function makeBtn(label, cls, onClick) {
+  function makeBtn(label, cls, onClick, iconHtml) {
     const b = document.createElement("button");
-    b.type = "button"; b.className = "btn " + cls; b.textContent = label;
+    b.type = "button";
+    b.className = "btn " + cls;
+    if (iconHtml) {
+      b.innerHTML = iconHtml + '<span data-label></span>';
+      b.querySelector("[data-label]").textContent = label;
+    } else {
+      b.textContent = label;
+    }
     b.addEventListener("click", onClick);
     return b;
   }
@@ -797,11 +1003,13 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     const empties = emptyCount();
     const allEmpty = empties === state.cells.length && state.cells.length > 0;
     const hasEmpty = empties > 0;
+    const hasPhoto = state.cells.some((c) => c.src);
     el.addOverlay.classList.toggle("is-visible", allEmpty);
-    el.editorBar.classList.toggle("is-visible", hasEmpty && !allEmpty);
-    el.zoomHint.classList.toggle("is-visible", !allEmpty && state.cells.some((c) => c.src));
-    el.zoomHint.textContent = t("zoomHint");
+    el.editorBar.classList.toggle("is-visible", !allEmpty && (hasEmpty || hasPhoto));
+    el.addAllBtn.hidden = !hasEmpty;
+    el.resizeBtn.disabled = !hasPhoto;
     el.collageStage.classList.toggle("has-selection", state.activeCell != null && !!state.cells[state.activeCell]?.src);
+    updateSizeHint();
     renderHandles();
   }
 
@@ -815,9 +1023,11 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     const h = nh * cover;
     img.style.width = w + "px";
     img.style.height = h + "px";
-    const tx = (cell.x / 100) * Math.abs(w * cell.scale - cw) * 0.5;
-    const ty = (cell.y / 100) * Math.abs(h * cell.scale - ch) * 0.5;
-    img.style.transform = "translate(-50%, -50%) translate(" + tx + "px," + ty + "px) scale(" + cell.scale + ")";
+    const sx = cellScaleX(cell);
+    const sy = cellScaleY(cell);
+    const tx = (cell.x / 100) * Math.abs(w * sx - cw) * 0.5;
+    const ty = (cell.y / 100) * Math.abs(h * sy - ch) * 0.5;
+    img.style.transform = "translate(-50%, -50%) translate(" + tx + "px," + ty + "px) scale(" + sx + ", " + sy + ")";
   }
 
   function refreshCellVisual(index) {
@@ -961,7 +1171,9 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
         start = {
           x: e.clientX, y: e.clientY, t: Date.now(),
           cellX: cell ? cell.x : 0, cellY: cell ? cell.y : 0,
-          scale: cell ? cell.scale : 1, hasSrc: !!(cell && cell.src),
+          scaleX: cell ? cellScaleX(cell) : 1,
+          scaleY: cell ? cellScaleY(cell) : 1,
+          hasSrc: !!(cell && cell.src),
         };
       } else if (pointers.size === 2 && cell?.src) {
         removeGhost();
@@ -969,7 +1181,8 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
         const pts = Array.from(pointers.values());
         start = {
           dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
-          scale: cell.scale,
+          scaleX: cellScaleX(cell),
+          scaleY: cellScaleY(cell),
         };
       }
     });
@@ -982,11 +1195,14 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
       if (pointers.size === 2 && mode === "pinch" && cell?.src) {
         const pts = Array.from(pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
-        cell.scale = clamp(start.scale * (dist / start.dist), MIN_SCALE, MAX_SCALE);
+        const factor = dist / start.dist;
+        cell.scaleX = clamp(start.scaleX * factor, MIN_SCALE, MAX_SCALE);
+        cell.scaleY = clamp(start.scaleY * factor, MIN_SCALE, MAX_SCALE);
         moved = true;
         state.activeCell = index;
         el.collageStage.classList.add("has-selection");
         refreshCellVisual(index);
+        updateSizeHint();
         return;
       }
       if (pointers.size !== 1) return;
@@ -1005,7 +1221,6 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
         if (over != null && over !== index) {
           if (mode !== "swap") {
             mode = "swap";
-            // revert pan — swap moves the whole photo to another slot
             cell.x = start.cellX;
             cell.y = start.cellY;
             refreshCellVisual(index);
@@ -1016,7 +1231,6 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
           return;
         }
         if (mode === "swap") {
-          // back over original cell — return to pan
           mode = "pan";
           removeGhost();
           clearDropHighlight();
@@ -1024,7 +1238,7 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
       }
 
       if (mode === "pan" && cell?.src) {
-        const sens = 0.35 / Math.max(cell.scale, 0.5);
+        const sens = 0.35 / Math.max(cellScaleX(cell), cellScaleY(cell), 0.5);
         cell.x = clamp(start.cellX + dx * sens, -100, 100);
         cell.y = clamp(start.cellY + dy * sens, -100, 100);
         state.activeCell = index;
@@ -1039,13 +1253,15 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
       e.preventDefault();
       e.stopPropagation();
       const factor = e.deltaY > 0 ? 0.92 : 1.08;
-      cell.scale = clamp(cell.scale * factor, MIN_SCALE, MAX_SCALE);
+      cell.scaleX = clamp(cellScaleX(cell) * factor, MIN_SCALE, MAX_SCALE);
+      cell.scaleY = clamp(cellScaleY(cell) * factor, MIN_SCALE, MAX_SCALE);
       state.activeCell = index;
       el.collageStage.classList.add("has-selection");
       el.collage.querySelectorAll(".cell").forEach((n) => {
         n.classList.toggle("is-active", Number(n.dataset.index) === index);
       });
       refreshCellVisual(index);
+      updateSizeHint();
     }, { passive: false });
 
     function endPointer(e) {
@@ -1079,7 +1295,8 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
         mode = "pan";
         start = {
           x: pt.x, y: pt.y, t: Date.now(),
-          cellX: cell.x, cellY: cell.y, scale: cell.scale, hasSrc: true,
+          cellX: cell.x, cellY: cell.y,
+          scaleX: cellScaleX(cell), scaleY: cellScaleY(cell), hasSrc: true,
         };
       }
     }
@@ -1181,7 +1398,8 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
         revokeCell(cell);
         cell.objectUrl = url; cell.src = url;
         cell.naturalW = img.naturalWidth; cell.naturalH = img.naturalHeight;
-        cell.scale = 1; cell.x = 0; cell.y = 0; cell.loading = false;
+        cell.byteSize = file.size || 0;
+        cell.scaleX = 1; cell.scaleY = 1; cell.x = 0; cell.y = 0; cell.loading = false;
         resolve(true);
       };
       img.onerror = () => {
@@ -1215,53 +1433,94 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     }
     if (!targets.length) { toast(t("filled"), "error"); return; }
     const take = files.slice(0, targets.length);
-    let ok = 0;
     for (let i = 0; i < take.length; i++) {
-      if (await loadFileIntoCell(take[i], targets[i])) ok++;
+      await loadFileIntoCell(take[i], targets[i]);
     }
     renderEditor();
-    if (ok) toast(t("added"), "ok");
   });
 
   el.addAllBtn.addEventListener("click", () => openMultiPicker(0));
   el.addOverlay.addEventListener("click", () => openMultiPicker(0));
 
-  el.resetCancel.addEventListener("click", () => el.resetModal.classList.remove("is-open"));
-  el.resetModal.addEventListener("click", (e) => { if (e.target === el.resetModal) el.resetModal.classList.remove("is-open"); });
-  el.resetConfirm.addEventListener("click", () => {
-    el.resetModal.classList.remove("is-open");
-    revokeAll();
-    Object.assign(state, {
-      count: null, templateId: null, colWeights: [], rowWeights: [],
-      areas: [], letters: [], cells: [], activeCell: null,
-    });
-    renderCounts();
-    goStep(1, { replace: true });
+  function openResizeModal() {
+    if (!state.cells.some((c) => c.src)) return;
+    el.resizeH.value = String(Math.round(state.exportScaleX * 100));
+    el.resizeV.value = String(Math.round(state.exportScaleY * 100));
+    aspectLocked = Math.round(state.exportScaleX * 1000) === Math.round(state.exportScaleY * 1000);
+    el.aspectLock.classList.toggle("is-on", aspectLocked);
+    el.aspectLock.setAttribute("aria-pressed", aspectLocked ? "true" : "false");
+    el.resizeModal.classList.add("is-open");
+    el.resizeH.focus();
+    el.resizeH.select();
+  }
+
+  el.resizeBtn.addEventListener("click", openResizeModal);
+
+  el.aspectLock.addEventListener("click", () => {
+    aspectLocked = !aspectLocked;
+    el.aspectLock.classList.toggle("is-on", aspectLocked);
+    el.aspectLock.setAttribute("aria-pressed", aspectLocked ? "true" : "false");
+    if (aspectLocked) el.resizeV.value = el.resizeH.value;
+  });
+
+  el.resizeH.addEventListener("input", () => {
+    if (aspectLocked) el.resizeV.value = el.resizeH.value;
+  });
+  el.resizeV.addEventListener("input", () => {
+    if (aspectLocked) el.resizeH.value = el.resizeV.value;
+  });
+
+  function closeResizeModal() {
+    el.resizeModal.classList.remove("is-open");
+  }
+
+  el.resizeCancel.addEventListener("click", closeResizeModal);
+  el.resizeModal.addEventListener("click", (e) => {
+    if (e.target === el.resizeModal) closeResizeModal();
+  });
+  el.resizeApply.addEventListener("click", () => {
+    let h = Number(el.resizeH.value);
+    let v = Number(el.resizeV.value);
+    if (!Number.isFinite(h)) h = 100;
+    if (!Number.isFinite(v)) v = 100;
+    h = clamp(h, 10, 400);
+    v = clamp(v, 10, 400);
+    if (aspectLocked) v = h;
+    state.exportScaleX = clamp(h / 100, 0.1, 4);
+    state.exportScaleY = clamp(v / 100, 0.1, 4);
+    lastEstimateBytes = null;
+    lastEstimateKey = "";
+    closeResizeModal();
+    updateSizeHint();
+    el.resizeBtn.disabled = !state.cells.some((c) => c.src);
   });
 
   async function exportCollage() {
     if (state.busy) return;
     if (!state.cells.some((c) => c.src)) { toast(t("needPhoto"), "error"); return; }
     state.busy = true;
-    const btn = document.getElementById("exportBtn");
-    if (btn) { btn.disabled = true; btn.textContent = t("exporting"); }
+    setExportBusy(true);
     try {
-      const canvas = await composeCanvas(EXPORT_SIZE);
+      const { w, h } = exportDimensions();
+      const canvas = await composeCanvas(w, h);
       const blob = await new Promise((resolve, reject) => {
         canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/png");
       });
+      const fileName = "collage-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".png";
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = "collage-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".png";
-      document.body.appendChild(a); a.click(); a.remove();
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
-      toast(t("exported"), "ok");
     } catch (err) {
-      console.error(err); toast(t("exportFail"), "error");
+      console.error(err);
+      toast(t("exportFail"), "error");
     } finally {
       state.busy = false;
-      if (btn) { btn.disabled = false; btn.textContent = t("download"); }
+      setExportBusy(false);
     }
   }
 
@@ -1292,17 +1551,20 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
     return map;
   }
 
-  async function composeCanvas(size) {
-    const gap = size * 0.01;
+  async function composeCanvas(width, height) {
+    const w = width;
+    const h = height == null ? width : height;
+    const gap = Math.min(w, h) * 0.01;
     const pad = gap;
-    const cols = layoutTracks(state.colWeights, size, gap, pad);
-    const rows = layoutTracks(state.rowWeights, size, gap, pad);
+    const cols = layoutTracks(state.colWeights, w, gap, pad);
+    const rows = layoutTracks(state.rowWeights, h, gap, pad);
     const areaMap = buildAreaMap(state.areas);
     const canvas = document.createElement("canvas");
-    canvas.width = size; canvas.height = size;
+    canvas.width = w;
+    canvas.height = h;
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--frame").trim() || "#fff";
-    ctx.fillRect(0, 0, size, size);
+    ctx.fillRect(0, 0, w, h);
     const images = await Promise.all(state.cells.map((cell) => new Promise((resolve) => {
       if (!cell?.src) return resolve(null);
       const img = new Image();
@@ -1315,22 +1577,22 @@ html[data-theme="dark"] .btn-danger { color: #fecaca; }
       if (!box) return;
       const x = cols.offsets[box.c0];
       const y = rows.offsets[box.r0];
-      const w = cols.offsets[box.c1] + cols.sizes[box.c1] - cols.offsets[box.c0];
-      const h = rows.offsets[box.r1] + rows.sizes[box.r1] - rows.offsets[box.r0];
+      const cw = cols.offsets[box.c1] + cols.sizes[box.c1] - cols.offsets[box.c0];
+      const ch = rows.offsets[box.r1] + rows.sizes[box.r1] - rows.offsets[box.r0];
       ctx.save();
-      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, w, h);
+      ctx.beginPath(); ctx.rect(x, y, cw, ch); ctx.clip();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, cw, ch);
       const cell = state.cells[index];
       const img = images[index];
       if (cell && img) {
         const nw = img.naturalWidth || img.width;
         const nh = img.naturalHeight || img.height;
-        const cover = Math.max(w / nw, h / nh);
-        const dw = nw * cover * cell.scale;
-        const dh = nh * cover * cell.scale;
-        const tx = (cell.x / 100) * Math.abs(dw - w) * 0.5;
-        const ty = (cell.y / 100) * Math.abs(dh - h) * 0.5;
-        ctx.drawImage(img, x + (w - dw) / 2 + tx, y + (h - dh) / 2 + ty, dw, dh);
+        const cover = Math.max(cw / nw, ch / nh);
+        const dw = nw * cover * cellScaleX(cell);
+        const dh = nh * cover * cellScaleY(cell);
+        const tx = (cell.x / 100) * Math.abs(dw - cw) * 0.5;
+        const ty = (cell.y / 100) * Math.abs(dh - ch) * 0.5;
+        ctx.drawImage(img, x + (cw - dw) / 2 + tx, y + (ch - dh) / 2 + ty, dw, dh);
       }
       ctx.restore();
     });
