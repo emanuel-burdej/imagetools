@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="sk" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#ffffff" />
+<meta name="referrer" content="no-referrer" />
+<title>Collage Maker</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ffffff'/%3E%3Crect x='5' y='5' width='10' height='10' rx='1.5' fill='%23f59e0b'/%3E%3Crect x='17' y='5' width='10' height='10' rx='1.5' fill='%23111827' opacity='.18'/%3E%3Crect x='5' y='17' width='10' height='10' rx='1.5' fill='%23111827' opacity='.18'/%3E%3Crect x='17' y='17' width='10' height='10' rx='1.5' fill='%23f59e0b' opacity='.55'/%3E%3C/svg%3E" />
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #ffffff;
+  --elevated: #f3f4f6;
+  --ink: #111827;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --line-2: #f3f4f6;
+  --accent: #f59e0b;
+  --accent-ink: #1a1205;
+  --accent-soft: rgba(245, 158, 11, 0.14);
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.1);
+  --ok-soft: rgba(34, 197, 94, 0.12);
+  --frame: #ffffff;
+  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --focus: 0 0 0 3px rgba(245, 158, 11, 0.28);
+  --nav-bg: rgba(255,255,255,.94);
+  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 8px 24px rgba(16,24,40,.06);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+  --touch: 48px;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #1a1b1e;
+  --surface: #24262b;
+  --elevated: #32353c;
+  --ink: #f5f6f7;
+  --muted: #9aa0a6;
+  --line: #34373e;
+  --line-2: #2c2e34;
+  --accent-soft: rgba(245, 158, 11, 0.16);
+  --danger-soft: rgba(239, 68, 68, 0.14);
+  --ok-soft: rgba(34, 197, 94, 0.14);
+  --frame: #ffffff;
+  --focus: 0 0 0 3px rgba(245, 158, 11, 0.35);
+  --nav-bg: rgba(26, 27, 30, .92);
+  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.25);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; font-family: var(--sans); color: var(--ink); background: var(--bg);
+  line-height: 1.4; -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none; touch-action: manipulation;
+}
+button, input { font: inherit; color: inherit; }
+button { appearance: none; border: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: none; box-shadow: var(--focus); }
+img { display: block; max-width: 100%; }
+
+.shell { min-height: 100%; min-height: 100dvh; display: flex; flex-direction: column; padding-top: var(--safe-t); }
+.topnav {
+  position: sticky; top: 0; z-index: 100;
+  background: var(--nav-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+.topnav-inner {
+  max-width: 560px; margin: 0 auto; padding: 0 16px;
+  display: flex; align-items: center; gap: 10px; min-height: 56px;
+}
+.app-dd { position: relative; flex-shrink: 0; }
+.app-dd-btn {
+  appearance: none; border: 0; background: transparent;
+  font: inherit; font-weight: 700; font-size: .92rem; letter-spacing: -.02em;
+  color: var(--ink); display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 8px; border-radius: 8px; white-space: nowrap;
+}
+.app-dd-btn:hover { background: var(--line-2); }
+.app-dd-btn .accent { color: var(--accent); }
+.app-dd-btn .chev {
+  width: 0; height: 0;
+  border-left: 4px solid transparent; border-right: 4px solid transparent;
+  border-top: 5px solid var(--muted); margin-top: 2px;
+}
+.app-dd.open .app-dd-btn .chev { transform: rotate(180deg); }
+.app-dd-menu {
+  display: none; position: absolute; top: calc(100% + 10px); left: 0; z-index: 110;
+  min-width: 200px; background: var(--elevated); border: 1px solid var(--line);
+  border-radius: 10px; box-shadow: var(--shadow); padding: 6px;
+}
+.app-dd.open .app-dd-menu { display: block; }
+.app-dd-menu a {
+  display: block; color: var(--ink); text-decoration: none;
+  font-size: .8125rem; font-weight: 600; padding: 9px 12px; border-radius: 8px;
+}
+.app-dd-menu a:hover { background: var(--line-2); }
+.app-dd-menu a .accent { color: var(--accent); }
+.app-dd-menu a.is-current { background: var(--accent-soft); }
+
+.nav-center { flex: 1; min-width: 0; text-align: center; }
+.step-label { font-size: .84rem; font-weight: 650; color: var(--ink); letter-spacing: -.01em; }
+.pref-row { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.pref-btn {
+  appearance: none; border: 1px solid var(--line); background: var(--elevated);
+  color: var(--muted); border-radius: 8px; padding: 6px 10px;
+  font-weight: 700; font-size: .75rem; min-width: 40px;
+}
+.pref-btn.theme-btn { font-size: 1rem; color: var(--ink); }
+
+.main {
+  flex: 1; width: 100%; max-width: 560px; margin: 0 auto;
+  padding: 14px 16px calc(24px + var(--safe-b));
+}
+.step { display: none; animation: fadeIn .18s ease; }
+.step.is-active { display: block; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .step, .toast, .drag-ghost { animation: none !important; transition: none !important; }
+}
+
+.count-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.count-btn {
+  min-height: 68px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow);
+  font-size: 1.45rem; font-weight: 760; letter-spacing: -.04em;
+}
+.count-btn:active { transform: scale(0.97); }
+.count-btn.is-selected { border-color: var(--accent); background: var(--accent-soft); }
+
+.template-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.template-card {
+  aspect-ratio: 1; border-radius: 12px; background: var(--surface);
+  border: 1px solid var(--line); padding: 8px; box-shadow: var(--shadow);
+}
+.template-card:active { transform: scale(0.98); }
+.template-preview {
+  width: 100%; height: 100%; display: grid; gap: 3px; padding: 3px;
+  background: #111827; border-radius: 8px; overflow: hidden;
+}
+html[data-theme="dark"] .template-preview { background: #0a0b0e; }
+.template-preview .slot {
+  background: linear-gradient(145deg, #d1d5db, #9ca3af);
+  border-radius: 2px; min-height: 0;
+}
+html[data-theme="dark"] .template-preview .slot {
+  background: linear-gradient(145deg, #3a3f4d, #2a2f3c);
+}
+
+.editor-bar {
+  display: none; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+}
+.editor-bar.is-visible { display: flex; }
+.chip {
+  min-height: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--elevated);
+  font-size: .84rem; color: var(--ink); font-weight: 650;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.chip.primary {
+  background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+}
+
+.collage-stage {
+  position: relative; border-radius: 14px; overflow: hidden;
+  background: var(--frame); border: 1px solid var(--line); box-shadow: var(--shadow);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+}
+.collage {
+  width: 100%; aspect-ratio: 1; display: grid; position: relative; background: var(--frame);
+  gap: 5px; padding: 5px;
+}
+.cell {
+  position: relative; overflow: hidden; min-width: 0; min-height: 0;
+  background: #ffffff; border-radius: 1px;
+}
+.cell.is-drop {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  z-index: 3;
+}
+.cell.is-active {
+  z-index: 4;
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  box-shadow:
+    inset 0 0 0 3px var(--accent),
+    0 0 0 3px rgba(245, 158, 11, 0.45),
+    0 0 18px rgba(245, 158, 11, 0.35);
+}
+.cell-notches {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none;
+}
+.notch {
+  position: absolute;
+  background: var(--accent);
+  border-radius: 999px;
+  box-shadow: 0 0 0 2px rgba(255,255,255,.9), 0 1px 4px rgba(0,0,0,.2);
+}
+.notch-n { top: 0; left: 50%; width: 26px; height: 5px; transform: translate(-50%, -50%); }
+.notch-s { bottom: 0; left: 50%; width: 26px; height: 5px; transform: translate(-50%, 50%); }
+.notch-w { left: 0; top: 50%; width: 5px; height: 26px; transform: translate(-50%, -50%); }
+.notch-e { right: 0; top: 50%; width: 5px; height: 26px; transform: translate(50%, -50%); }
+.cell-img {
+  position: absolute; left: 50%; top: 50%; object-fit: cover; max-width: none;
+  transform-origin: center center; will-change: transform; pointer-events: none; -webkit-user-drag: none;
+}
+.cell-empty {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  color: var(--muted); pointer-events: none;
+}
+.cell-empty svg { width: 28px; height: 28px; opacity: .55; }
+.cell-loading {
+  position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgba(0,0,0,.28);
+}
+.spinner {
+  width: 26px; height: 26px; border: 3px solid rgba(255,255,255,.25);
+  border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.add-overlay {
+  position: absolute; inset: 0; z-index: 6; display: none;
+  align-items: center; justify-content: center; flex-direction: column; gap: 10px;
+  background: rgba(255,255,255,.72); backdrop-filter: blur(2px);
+  color: var(--ink); font-weight: 700; font-size: .95rem;
+}
+html[data-theme="dark"] .add-overlay { background: rgba(26,27,30,.72); }
+.add-overlay.is-visible { display: flex; }
+.add-overlay span { font-size: .8rem; font-weight: 500; color: var(--muted); }
+
+.grid-handles { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+.handle { position: absolute; pointer-events: none; background: transparent; }
+.handle.v { top: 0; bottom: 0; width: 20px; margin-left: -10px; cursor: col-resize; touch-action: none; }
+.handle.h { left: 0; right: 0; height: 20px; margin-top: -10px; cursor: row-resize; touch-action: none; }
+.collage-stage.has-selection .handle { pointer-events: auto; }
+
+.actions {
+  display: none; gap: 8px; margin-top: 14px; flex-wrap: wrap;
+}
+.actions.is-visible { display: flex; }
+.btn {
+  min-height: var(--touch); border-radius: 12px; padding: 0 14px; font-weight: 650;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 1;
+}
+.btn:active { transform: scale(0.98); }
+.btn:disabled { opacity: .4; }
+.btn-ghost { background: var(--elevated); border: 1px solid var(--line); color: var(--ink); flex: 0 0 auto; min-width: var(--touch); }
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-danger { background: var(--danger-soft); color: #b91c1c; border: 1px solid rgba(239,68,68,.35); }
+html[data-theme="dark"] .btn-danger { color: #fecaca; }
+
+.zoom-hint {
+  margin-top: 8px; font-size: .75rem; color: var(--muted); display: none;
+}
+.zoom-hint.is-visible { display: block; }
+
+.toast-host {
+  position: fixed; left: 16px; right: 16px; bottom: calc(16px + var(--safe-b)); z-index: 80;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 560px; margin: 0 auto;
+}
+.toast {
+  pointer-events: auto; padding: 12px 14px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow); font-size: .86rem;
+}
+.toast.is-error { border-color: rgba(239,68,68,.45); background: var(--danger-soft); }
+.toast.is-ok { border-color: rgba(34,197,94,.4); background: var(--ok-soft); }
+
+.modal-backdrop {
+  position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,.45);
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 16px; padding-bottom: calc(16px + var(--safe-b));
+}
+.modal-backdrop.is-open { display: flex; }
+.modal {
+  width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 18px; padding: 18px; box-shadow: var(--shadow);
+}
+.modal h2 { margin: 0 0 8px; font-size: 1.1rem; }
+.modal p { margin: 0 0 16px; color: var(--muted); font-size: .9rem; }
+.modal-actions { display: flex; gap: 8px; }
+
+.drag-ghost {
+  position: fixed; z-index: 120; pointer-events: none; width: 72px; height: 72px;
+  border-radius: 10px; overflow: hidden; box-shadow: 0 12px 28px rgba(0,0,0,.35);
+  border: 2px solid var(--accent); opacity: .92; transform: translate(-50%, -50%);
+}
+.drag-ghost img { width: 100%; height: 100%; object-fit: cover; }
+#fileInput, #fileInputMulti { display: none; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topnav">
+    <div class="topnav-inner">
+      <div class="app-dd" id="appDd">
+        <button type="button" class="app-dd-btn" id="appDdBtn" aria-haspopup="listbox" aria-expanded="false">
+          Collage <span class="accent">Maker</span> <i class="chev" aria-hidden="true"></i>
+        </button>
+        <div class="app-dd-menu" role="listbox">
+          <a href="collageMaker.html" class="is-current">Collage <span class="accent">Maker</span></a>
+          <a href="index.html">Image Tools</a>
+        </div>
+      </div>
+      <div class="nav-center"><div class="step-label" id="stepLabel"></div></div>
+      <div class="pref-row">
+        <button type="button" class="pref-btn" id="langToggle">SK</button>
+        <button type="button" class="pref-btn theme-btn" id="themeToggle" aria-label="Theme">☾</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="step is-active" id="step1">
+      <div class="count-grid" id="countGrid" role="listbox"></div>
+    </section>
+    <section class="step" id="step2">
+      <div class="template-grid" id="templateGrid" role="listbox"></div>
+    </section>
+    <section class="step" id="step3">
+      <div class="editor-bar" id="editorBar">
+        <button type="button" class="chip primary" id="addAllBtn" data-i18n="addPhotos">Pridať fotky</button>
+      </div>
+      <div class="collage-stage" id="collageStage">
+        <div class="collage" id="collage" role="group"></div>
+        <div class="grid-handles" id="gridHandles"></div>
+        <button type="button" class="add-overlay" id="addOverlay">
+          <strong data-i18n="tapAdd">Pridať fotky</strong>
+          <span data-i18n="tapAddSub">Vyber jednu alebo viac naraz</span>
+        </button>
+      </div>
+      <p class="zoom-hint" id="zoomHint" data-i18n="zoomHint"></p>
+    </section>
+    <div class="actions" id="bottomActions"></div>
+  </main>
+</div>
+
+<input type="file" id="fileInput" accept="image/*" />
+<input type="file" id="fileInputMulti" accept="image/*" multiple />
+<div class="toast-host" id="toastHost" aria-live="polite"></div>
+<div class="modal-backdrop" id="resetModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2 data-i18n="resetTitle">Začať nanovo?</h2>
+    <p data-i18n="resetBody">Aktuálna koláž sa stratí.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-ghost" id="resetCancel" data-i18n="cancel">Zrušiť</button>
+      <button type="button" class="btn btn-danger" id="resetConfirm" data-i18n="reset">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const MAX_FILE_BYTES = 15 * 1024 * 1024;
+  const HISTORY_KEY = "imagetools.collage.history.v1";
+  const LANG_KEY = "imagetools-lang";
+  const THEME_KEY = "imagetools-theme";
+  const EXPORT_SIZE = 1600;
+  const MIN_TRACK = 0.35;
+  const MIN_SCALE = 0.4;
+  const MAX_SCALE = 4;
+
+  const I18N = {
+    sk: {
+      step1: "1/3 Počet fotiek",
+      step2: "2/3 Rozloženie",
+      step3: "3/3 Úprava",
+      addPhotos: "Pridať fotky",
+      tapAdd: "Pridať fotky",
+      tapAddSub: "Vyber jednu alebo viac naraz",
+      zoomHint: "1× klik = výber · potiahni na inú = výmena · 3× klik = iná fotka · koliesko/pinch = zoom",
+      back: "Späť",
+      reset: "Reset",
+      download: "Stiahnuť",
+      exporting: "…",
+      cancel: "Zrušiť",
+      resetTitle: "Začať nanovo?",
+      resetBody: "Aktuálna koláž sa stratí.",
+      themeToDark: "Tmavý režim",
+      themeToLight: "Svetlý režim",
+      added: "Hotovo",
+      swapped: "Vymenené",
+      replaced: "Fotka nahradená",
+      exported: "Stiahnuté",
+      exportFail: "Export zlyhal",
+      needPhoto: "Chýbajú fotky",
+      badType: "Zlý formát",
+      tooBig: "Max 15 MB",
+      loadFail: "Načítanie zlyhalo",
+      filled: "Plné",
+    },
+    en: {
+      step1: "1/3 Photos",
+      step2: "2/3 Layout",
+      step3: "3/3 Edit",
+      addPhotos: "Add photos",
+      tapAdd: "Add photos",
+      tapAddSub: "Pick one or more at once",
+      zoomHint: "1× click = select · drag onto another = swap · 3× click = replace · wheel/pinch = zoom",
+      back: "Back",
+      reset: "Reset",
+      download: "Download",
+      exporting: "…",
+      cancel: "Cancel",
+      resetTitle: "Start over?",
+      resetBody: "The current collage will be lost.",
+      themeToDark: "Dark mode",
+      themeToLight: "Light mode",
+      added: "Done",
+      swapped: "Swapped",
+      replaced: "Photo replaced",
+      exported: "Saved",
+      exportFail: "Export failed",
+      needPhoto: "Add photos first",
+      badType: "Bad file type",
+      tooBig: "Max 15 MB",
+      loadFail: "Load failed",
+      filled: "Full",
+    },
+  };
+
+  const TEMPLATES = {
+    2: [
+      { id: "2a", cols: [1, 1], rows: [1], areas: ["a b"] },
+      { id: "2b", cols: [1], rows: [1, 1], areas: ["a", "b"] },
+      { id: "2c", cols: [2, 1], rows: [1], areas: ["a b"] },
+      { id: "2d", cols: [1, 2], rows: [1], areas: ["a b"] },
+      { id: "2e", cols: [1], rows: [2, 1], areas: ["a", "b"] },
+    ],
+    3: [
+      { id: "3a", cols: [1, 1], rows: [1.4, 1], areas: ["a a", "b c"] },
+      { id: "3b", cols: [1, 1, 1], rows: [1], areas: ["a b c"] },
+      { id: "3c", cols: [1.5, 1], rows: [1, 1], areas: ["a b", "a c"] },
+      { id: "3d", cols: [1], rows: [1, 1, 1], areas: ["a", "b", "c"] },
+      { id: "3e", cols: [1, 1], rows: [1, 1.4], areas: ["a b", "c c"] },
+      { id: "3f", cols: [1, 1.5], rows: [1, 1], areas: ["a b", "c b"] },
+    ],
+    4: [
+      { id: "4a", cols: [1, 1], rows: [1, 1], areas: ["a b", "c d"] },
+      { id: "4b", cols: [2, 1], rows: [1, 1, 1], areas: ["a b", "a c", "a d"] },
+      { id: "4c", cols: [1, 1, 1, 1], rows: [1], areas: ["a b c d"] },
+      { id: "4d", cols: [1, 1, 1], rows: [1.2, 1], areas: ["a a a", "b c d"] },
+      { id: "4e", cols: [1, 1], rows: [1, 1, 1, 1], areas: ["a b", "a b", "c d", "c d"] },
+      { id: "4f", cols: [1, 2], rows: [1, 1, 1], areas: ["a b", "c b", "d b"] },
+      { id: "4g", cols: [1, 1], rows: [1.3, 1, 1], areas: ["a a", "b c", "b d"] },
+    ],
+    5: [
+      { id: "5a", cols: [1.5, 1], rows: [1, 1, 1, 1], areas: ["a b", "a c", "a d", "a e"] },
+      { id: "5b", cols: [1, 1], rows: [1.4, 1, 1], areas: ["a a", "b c", "d e"] },
+      { id: "5c", cols: [1, 1, 1], rows: [1.2, 1], areas: ["a a b", "c d e"] },
+      { id: "5d", cols: [1, 1, 1], rows: [1, 1.2], areas: ["a b c", "d d e"] },
+      { id: "5e", cols: [2, 1, 1], rows: [1, 1], areas: ["a b c", "a d e"] },
+      { id: "5f", cols: [1, 1, 1], rows: [1, 1, 1], areas: ["a a b", "a a c", "d e e"] },
+    ],
+    6: [
+      { id: "6a", cols: [1, 1, 1], rows: [1, 1], areas: ["a b c", "d e f"] },
+      { id: "6b", cols: [2, 1, 1], rows: [1, 1, 1], areas: ["a b c", "a d e", "a f f"] },
+      { id: "6c", cols: [1, 1], rows: [1.2, 1, 1, 1.2], areas: ["a a", "b c", "d e", "f f"] },
+      { id: "6d", cols: [1, 1, 1], rows: [1, 1, 1], areas: ["a b c", "a b c", "d e f"] },
+      { id: "6e", cols: [1, 1, 1], rows: [1.3, 1, 1], areas: ["a a a", "b c d", "e e f"] },
+      { id: "6f", cols: [1, 1], rows: [1, 1, 1], areas: ["a b", "c d", "e f"] },
+    ],
+    7: [
+      { id: "7a", cols: [2, 1, 1], rows: [1, 1, 1], areas: ["a b c", "a d e", "a f g"] },
+      { id: "7b", cols: [1, 1, 1], rows: [1, 1.2, 1], areas: ["a b c", "d d e", "f g g"] },
+      { id: "7c", cols: [1, 1, 1], rows: [1, 1.3, 1], areas: ["a b c", "d d d", "e f g"] },
+      { id: "7d", cols: [1, 1, 1, 1], rows: [1.2, 1, 1], areas: ["a a b b", "c d e f", "c g g g"] },
+      { id: "7e", cols: [1.5, 1, 1], rows: [1, 1, 1, 1], areas: ["a b c", "a d e", "a f f", "a g g"] },
+    ],
+    8: [
+      { id: "8a", cols: [1, 1, 1, 1], rows: [1, 1], areas: ["a b c d", "e f g h"] },
+      { id: "8b", cols: [2, 1, 1], rows: [1, 1, 1, 1], areas: ["a b c", "a d e", "a f g", "a h h"] },
+      { id: "8c", cols: [1, 1], rows: [1, 1, 1, 1], areas: ["a b", "c d", "e f", "g h"] },
+      { id: "8d", cols: [1, 1, 1], rows: [1.2, 1, 1], areas: ["a a b", "c d e", "f g h"] },
+      { id: "8e", cols: [1, 1, 1, 1], rows: [1, 1, 1], areas: ["a b c d", "a e f g", "a e f h"] },
+    ],
+    9: [
+      { id: "9a", cols: [1, 1, 1], rows: [1, 1, 1], areas: ["a b c", "d e f", "g h i"] },
+      { id: "9b", cols: [1, 1.5, 1], rows: [1, 1.5, 1], areas: ["a b c", "d e f", "g h i"] },
+      { id: "9c", cols: [1, 1, 1, 1], rows: [1.3, 1, 1], areas: ["a a a a", "b c d e", "f g h i"] },
+      { id: "9d", cols: [2, 1, 1], rows: [1, 1, 1, 1], areas: ["a b c", "a d e", "a f g", "h i i"] },
+      { id: "9e", cols: [1, 1, 1], rows: [1.2, 1, 1, 1], areas: ["a a a", "b c d", "b e f", "g h i"] },
+    ],
+    10: [
+      { id: "10a", cols: [1, 1, 1, 1, 1], rows: [1, 1], areas: ["a b c d e", "f g h i j"] },
+      { id: "10b", cols: [2, 1, 1, 1], rows: [1, 1, 1], areas: ["a b c d", "a e f g", "a h i j"] },
+      { id: "10c", cols: [1, 1, 1, 1], rows: [1.2, 1, 1], areas: ["a a b c", "d e f g", "h i j j"] },
+      { id: "10d", cols: [1, 1, 1], rows: [1, 1, 1, 1], areas: ["a b c", "a d e", "f g h", "f i j"] },
+      { id: "10e", cols: [1, 1, 1, 1, 1], rows: [1, 1, 1], areas: ["a a b c d", "a a e f g", "h h i i j"] },
+    ],
+  };
+
+  const prefs = {
+    lang: localStorage.getItem(LANG_KEY) || "sk",
+    theme: localStorage.getItem(THEME_KEY) || "light",
+  };
+
+  const state = {
+    step: 1,
+    count: null,
+    templateId: null,
+    colWeights: [],
+    rowWeights: [],
+    areas: [],
+    letters: [],
+    cells: [],
+    activeCell: null,
+    busy: false,
+  };
+
+  const el = {
+    stepLabel: document.getElementById("stepLabel"),
+    step1: document.getElementById("step1"),
+    step2: document.getElementById("step2"),
+    step3: document.getElementById("step3"),
+    countGrid: document.getElementById("countGrid"),
+    templateGrid: document.getElementById("templateGrid"),
+    collage: document.getElementById("collage"),
+    collageStage: document.getElementById("collageStage"),
+    gridHandles: document.getElementById("gridHandles"),
+    addOverlay: document.getElementById("addOverlay"),
+    bottomActions: document.getElementById("bottomActions"),
+    fileInput: document.getElementById("fileInput"),
+    fileInputMulti: document.getElementById("fileInputMulti"),
+    toastHost: document.getElementById("toastHost"),
+    langToggle: document.getElementById("langToggle"),
+    themeToggle: document.getElementById("themeToggle"),
+    addAllBtn: document.getElementById("addAllBtn"),
+    editorBar: document.getElementById("editorBar"),
+    zoomHint: document.getElementById("zoomHint"),
+    resetModal: document.getElementById("resetModal"),
+    resetCancel: document.getElementById("resetCancel"),
+    resetConfirm: document.getElementById("resetConfirm"),
+  };
+
+  let pendingReplaceIndex = null;
+  let multiFillFrom = 0;
+  let tapTracker = { index: null, count: 0, at: 0 };
+  let dragGhost = null;
+
+  function t(key) {
+    return (I18N[prefs.lang] || I18N.sk)[key] ?? I18N.sk[key] ?? key;
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = prefs.lang;
+    document.documentElement.setAttribute("data-theme", prefs.theme);
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.content = prefs.theme === "dark" ? "#1a1b1e" : "#ffffff";
+    document.querySelectorAll("[data-i18n]").forEach((node) => {
+      node.textContent = t(node.getAttribute("data-i18n"));
+    });
+    el.langToggle.textContent = prefs.lang === "en" ? "EN" : "SK";
+    const dark = prefs.theme === "dark";
+    el.themeToggle.textContent = dark ? "☀" : "☾";
+    el.themeToggle.title = dark ? t("themeToLight") : t("themeToDark");
+    updateStepLabel();
+    if (state.step === 3) renderBottom();
+  }
+
+  function toast(message, type) {
+    const node = document.createElement("div");
+    node.className = "toast" + (type === "error" ? " is-error" : type === "ok" ? " is-ok" : "");
+    node.textContent = message;
+    el.toastHost.appendChild(node);
+    setTimeout(() => { node.remove(); }, 2200);
+  }
+
+  function clamp(v, min, max) { return Math.min(max, Math.max(min, v)); }
+
+  function areaLetters(areas) {
+    const set = new Set();
+    areas.forEach((row) => row.split(/\s+/).forEach((tok) => { if (tok && tok !== ".") set.add(tok); }));
+    return Array.from(set).sort();
+  }
+
+  function createEmptyCell() {
+    return { src: null, objectUrl: null, naturalW: 0, naturalH: 0, scale: 1, x: 0, y: 0, loading: false };
+  }
+
+  function revokeCell(cell) {
+    if (cell && cell.objectUrl) {
+      try { URL.revokeObjectURL(cell.objectUrl); } catch (_) {}
+      cell.objectUrl = null;
+    }
+  }
+  function revokeAll() { state.cells.forEach(revokeCell); }
+  function frList(weights) { return weights.map((w) => w + "fr").join(" "); }
+
+  el.langToggle.addEventListener("click", () => {
+    prefs.lang = prefs.lang === "sk" ? "en" : "sk";
+    localStorage.setItem(LANG_KEY, prefs.lang);
+    applyI18n();
+  });
+  el.themeToggle.addEventListener("click", () => {
+    prefs.theme = prefs.theme === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, prefs.theme);
+    applyI18n();
+  });
+
+  (function bindDd() {
+    const dd = document.getElementById("appDd");
+    const btn = document.getElementById("appDdBtn");
+    const close = () => { dd.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); };
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = !dd.classList.contains("open");
+      dd.classList.toggle("open", open);
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", close);
+  })();
+
+  function updateStepLabel() { el.stepLabel.textContent = t("step" + state.step); }
+
+  function goStep(n, opts) {
+    opts = opts || {};
+    n = clamp(Number(n) || 1, 1, 3);
+    const prev = state.step;
+    state.step = n;
+    [el.step1, el.step2, el.step3].forEach((node, i) => node.classList.toggle("is-active", i + 1 === n));
+    updateStepLabel();
+    renderBottom();
+    if (n === 2) renderTemplates();
+    if (n === 3) renderEditor();
+    if (!opts.silentScroll) window.scrollTo({ top: 0, behavior: "smooth" });
+
+    if (!opts.fromHistory) {
+      const url = "#step-" + n;
+      if (opts.replace || n === prev) {
+        history.replaceState({ step: n }, "", url);
+      } else if (n > prev) {
+        history.pushState({ step: n }, "", url);
+      } else {
+        history.replaceState({ step: n }, "", url);
+      }
+    }
+  }
+
+  function goBackStep() {
+    if (state.step <= 1) {
+      history.back();
+      return;
+    }
+    // Prefer browser history so swipe-back and the Back button stay in sync
+    if (history.state && history.state.step === state.step) {
+      history.back();
+      return;
+    }
+    goStep(state.step - 1, { replace: true });
+  }
+
+  function renderBottom() {
+    const wrap = el.bottomActions;
+    wrap.innerHTML = "";
+    wrap.classList.toggle("is-visible", state.step > 1);
+    if (state.step === 1) return;
+    if (state.step === 2) {
+      wrap.appendChild(makeBtn(t("back"), "btn-ghost", () => goBackStep()));
+      return;
+    }
+    wrap.appendChild(makeBtn(t("back"), "btn-ghost", () => goBackStep()));
+    wrap.appendChild(makeBtn(t("reset"), "btn-ghost", () => el.resetModal.classList.add("is-open")));
+    const dl = makeBtn(t("download"), "btn-primary", () => exportCollage());
+    dl.id = "exportBtn";
+    wrap.appendChild(dl);
+  }
+
+  function makeBtn(label, cls, onClick) {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn " + cls; b.textContent = label;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function renderCounts() {
+    el.countGrid.innerHTML = "";
+    for (let n = 2; n <= 10; n++) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "count-btn" + (state.count === n ? " is-selected" : "");
+      b.textContent = String(n);
+      b.addEventListener("click", () => {
+        state.count = n; state.templateId = null; renderCounts(); goStep(2);
+      });
+      el.countGrid.appendChild(b);
+    }
+  }
+
+  function renderTemplates() {
+    const list = TEMPLATES[state.count] || [];
+    el.templateGrid.innerHTML = "";
+    list.forEach((tpl) => {
+      const letters = areaLetters(tpl.areas);
+      const card = document.createElement("button");
+      card.type = "button"; card.className = "template-card";
+      const preview = document.createElement("div");
+      preview.className = "template-preview";
+      preview.style.gridTemplateColumns = frList(tpl.cols);
+      preview.style.gridTemplateRows = frList(tpl.rows);
+      preview.style.gridTemplateAreas = tpl.areas.map((r) => '"' + r + '"').join(" ");
+      letters.forEach((letter) => {
+        const slot = document.createElement("div");
+        slot.className = "slot"; slot.style.gridArea = letter;
+        preview.appendChild(slot);
+      });
+      card.appendChild(preview);
+      card.addEventListener("click", () => {
+        state.templateId = tpl.id;
+        applyTemplate(tpl);
+        pushHistory();
+        goStep(3);
+      });
+      el.templateGrid.appendChild(card);
+    });
+  }
+
+  function applyTemplate(tpl) {
+    revokeAll();
+    state.colWeights = tpl.cols.slice();
+    state.rowWeights = tpl.rows.slice();
+    state.areas = tpl.areas.slice();
+    state.letters = areaLetters(tpl.areas);
+    state.cells = state.letters.map(() => createEmptyCell());
+    state.activeCell = null;
+  }
+
+  function pushHistory() {
+    try {
+      const item = { count: state.count, templateId: state.templateId, at: Date.now() };
+      let list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+      if (!Array.isArray(list)) list = [];
+      list = list.filter((h) => !(h.count === item.count && h.templateId === item.templateId));
+      list.unshift(item);
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 10)));
+    } catch (_) {}
+  }
+
+  function emptyCount() { return state.cells.filter((c) => !c.src).length; }
+
+  function renderEditor() {
+    el.collage.style.gridTemplateColumns = frList(state.colWeights);
+    el.collage.style.gridTemplateRows = frList(state.rowWeights);
+    el.collage.style.gridTemplateAreas = state.areas.map((r) => '"' + r + '"').join(" ");
+    el.collage.innerHTML = "";
+
+    state.letters.forEach((letter, index) => {
+      const cell = state.cells[index];
+      const node = document.createElement("div");
+      node.className = "cell";
+      node.dataset.index = String(index);
+      node.style.gridArea = letter;
+      if (state.activeCell === index) {
+        node.classList.add("is-active");
+        const edges = getCellResizeEdges(index);
+        if (edges.length) {
+          const notches = document.createElement("div");
+          notches.className = "cell-notches";
+          notches.setAttribute("aria-hidden", "true");
+          edges.forEach((edge) => {
+            const n = document.createElement("i");
+            n.className = "notch notch-" + edge;
+            notches.appendChild(n);
+          });
+          node.appendChild(notches);
+        }
+      }
+
+      if (cell.loading) {
+        const load = document.createElement("div");
+        load.className = "cell-loading";
+        load.innerHTML = '<div class="spinner"></div>';
+        node.appendChild(load);
+      }
+      if (cell.src) {
+        const img = document.createElement("img");
+        img.className = "cell-img"; img.alt = ""; img.draggable = false; img.src = cell.src;
+        node.appendChild(img);
+        requestAnimationFrame(() => applyCellTransform(img, cell, node));
+      } else {
+        const empty = document.createElement("div");
+        empty.className = "cell-empty";
+        empty.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg>';
+        node.appendChild(empty);
+      }
+      bindCellPointer(node, index);
+      el.collage.appendChild(node);
+    });
+
+    const empties = emptyCount();
+    const allEmpty = empties === state.cells.length && state.cells.length > 0;
+    const hasEmpty = empties > 0;
+    el.addOverlay.classList.toggle("is-visible", allEmpty);
+    el.editorBar.classList.toggle("is-visible", hasEmpty && !allEmpty);
+    el.zoomHint.classList.toggle("is-visible", !allEmpty && state.cells.some((c) => c.src));
+    el.zoomHint.textContent = t("zoomHint");
+    el.collageStage.classList.toggle("has-selection", state.activeCell != null && !!state.cells[state.activeCell]?.src);
+    renderHandles();
+  }
+
+  function applyCellTransform(img, cell, cellNode) {
+    const cw = cellNode.clientWidth || 1;
+    const ch = cellNode.clientHeight || 1;
+    const nw = cell.naturalW || 1;
+    const nh = cell.naturalH || 1;
+    const cover = Math.max(cw / nw, ch / nh);
+    const w = nw * cover;
+    const h = nh * cover;
+    img.style.width = w + "px";
+    img.style.height = h + "px";
+    const tx = (cell.x / 100) * Math.abs(w * cell.scale - cw) * 0.5;
+    const ty = (cell.y / 100) * Math.abs(h * cell.scale - ch) * 0.5;
+    img.style.transform = "translate(-50%, -50%) translate(" + tx + "px," + ty + "px) scale(" + cell.scale + ")";
+  }
+
+  function refreshCellVisual(index) {
+    const node = el.collage.querySelector('.cell[data-index="' + index + '"]');
+    const cell = state.cells[index];
+    if (!node || !cell?.src) return;
+    const img = node.querySelector(".cell-img");
+    if (!img) return renderEditor();
+    applyCellTransform(img, cell, node);
+  }
+
+  function frameGap() { return 5; }
+
+  function renderHandles() {
+    el.gridHandles.innerHTML = "";
+    const pad = frameGap();
+    const gap = frameGap();
+    const rectW = el.collage.clientWidth;
+    const rectH = el.collage.clientHeight;
+    const colSum = state.colWeights.reduce((a, b) => a + b, 0) || 1;
+    const rowSum = state.rowWeights.reduce((a, b) => a + b, 0) || 1;
+    const usableW = rectW - pad * 2 - Math.max(0, state.colWeights.length - 1) * gap;
+    const usableH = rectH - pad * 2 - Math.max(0, state.rowWeights.length - 1) * gap;
+
+    let x = pad;
+    for (let i = 0; i < state.colWeights.length - 1; i++) {
+      x += (state.colWeights[i] / colSum) * usableW + gap;
+      const h = document.createElement("div");
+      h.className = "handle v";
+      h.style.left = (x - gap / 2) + "px";
+      h.dataset.kind = "col"; h.dataset.index = String(i);
+      bindHandle(h);
+      el.gridHandles.appendChild(h);
+    }
+    let y = pad;
+    for (let i = 0; i < state.rowWeights.length - 1; i++) {
+      y += (state.rowWeights[i] / rowSum) * usableH + gap;
+      const h = document.createElement("div");
+      h.className = "handle h";
+      h.style.top = (y - gap / 2) + "px";
+      h.dataset.kind = "row"; h.dataset.index = String(i);
+      bindHandle(h);
+      el.gridHandles.appendChild(h);
+    }
+  }
+
+  function positionHandles() {
+    const pad = frameGap();
+    const gap = frameGap();
+    const w = el.collage.clientWidth;
+    const h = el.collage.clientHeight;
+    const colSum = state.colWeights.reduce((a, b) => a + b, 0) || 1;
+    const rowSum = state.rowWeights.reduce((a, b) => a + b, 0) || 1;
+    const usableW = w - pad * 2 - Math.max(0, state.colWeights.length - 1) * gap;
+    const usableH = h - pad * 2 - Math.max(0, state.rowWeights.length - 1) * gap;
+    let x = pad;
+    el.gridHandles.querySelectorAll(".handle.v").forEach((node, i) => {
+      x += (state.colWeights[i] / colSum) * usableW + gap;
+      node.style.left = (x - gap / 2) + "px";
+    });
+    let y = pad;
+    el.gridHandles.querySelectorAll(".handle.h").forEach((node, i) => {
+      y += (state.rowWeights[i] / rowSum) * usableH + gap;
+      node.style.top = (y - gap / 2) + "px";
+    });
+  }
+
+  function bindHandle(handle) {
+    let start = null;
+    handle.addEventListener("pointerdown", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      handle.setPointerCapture(e.pointerId);
+      handle.classList.add("is-active");
+      el.collageStage.classList.add("is-resizing");
+      const kind = handle.dataset.kind;
+      const idx = Number(handle.dataset.index);
+      start = {
+        kind, idx, x: e.clientX, y: e.clientY,
+        a: kind === "col" ? state.colWeights[idx] : state.rowWeights[idx],
+        total: kind === "col"
+          ? state.colWeights[idx] + state.colWeights[idx + 1]
+          : state.rowWeights[idx] + state.rowWeights[idx + 1],
+        size: kind === "col" ? el.collage.clientWidth : el.collage.clientHeight,
+      };
+    });
+    handle.addEventListener("pointermove", (e) => {
+      if (!start) return;
+      const delta = start.kind === "col" ? e.clientX - start.x : e.clientY - start.y;
+      let a = start.a + (delta / Math.max(start.size, 1)) * start.total;
+      let b = start.total - a;
+      if (a < MIN_TRACK) { a = MIN_TRACK; b = start.total - a; }
+      if (b < MIN_TRACK) { b = MIN_TRACK; a = start.total - b; }
+      if (start.kind === "col") {
+        state.colWeights[start.idx] = a; state.colWeights[start.idx + 1] = b;
+        el.collage.style.gridTemplateColumns = frList(state.colWeights);
+      } else {
+        state.rowWeights[start.idx] = a; state.rowWeights[start.idx + 1] = b;
+        el.collage.style.gridTemplateRows = frList(state.rowWeights);
+      }
+      positionHandles();
+      state.cells.forEach((_, i) => refreshCellVisual(i));
+    });
+    function end() {
+      start = null;
+      handle.classList.remove("is-active");
+      el.collageStage.classList.remove("is-resizing");
+      positionHandles();
+    }
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  }
+
+  function getCellResizeEdges(index) {
+    const letter = state.letters[index];
+    if (!letter) return [];
+    const map = buildAreaMap(state.areas);
+    const box = map[letter];
+    if (!box) return [];
+    const edges = [];
+    if (box.r0 > 0) edges.push("n");
+    if (box.r1 < state.rowWeights.length - 1) edges.push("s");
+    if (box.c0 > 0) edges.push("w");
+    if (box.c1 < state.colWeights.length - 1) edges.push("e");
+    return edges;
+  }
+
+  function bindCellPointer(node, index) {
+    const pointers = new Map();
+    let mode = null;
+    let start = null;
+    let moved = false;
+
+    node.addEventListener("pointerdown", (e) => {
+      if (state.busy) return;
+      node.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      moved = false;
+      const cell = state.cells[index];
+      if (pointers.size === 1) {
+        mode = "pending";
+        start = {
+          x: e.clientX, y: e.clientY, t: Date.now(),
+          cellX: cell ? cell.x : 0, cellY: cell ? cell.y : 0,
+          scale: cell ? cell.scale : 1, hasSrc: !!(cell && cell.src),
+        };
+      } else if (pointers.size === 2 && cell?.src) {
+        removeGhost();
+        mode = "pinch";
+        const pts = Array.from(pointers.values());
+        start = {
+          dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+          scale: cell.scale,
+        };
+      }
+    });
+
+    node.addEventListener("pointermove", (e) => {
+      if (!pointers.has(e.pointerId) || !start) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const cell = state.cells[index];
+
+      if (pointers.size === 2 && mode === "pinch" && cell?.src) {
+        const pts = Array.from(pointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        cell.scale = clamp(start.scale * (dist / start.dist), MIN_SCALE, MAX_SCALE);
+        moved = true;
+        state.activeCell = index;
+        el.collageStage.classList.add("has-selection");
+        refreshCellVisual(index);
+        return;
+      }
+      if (pointers.size !== 1) return;
+
+      const dx = e.clientX - start.x;
+      const dy = e.clientY - start.y;
+      const dist = Math.abs(dx) + Math.abs(dy);
+
+      if (mode === "pending" && dist > 10) {
+        moved = true;
+        mode = cell?.src ? "pan" : "ignore";
+      }
+
+      if ((mode === "pan" || mode === "swap") && cell?.src) {
+        const over = hitCellIndex(e.clientX, e.clientY);
+        if (over != null && over !== index) {
+          if (mode !== "swap") {
+            mode = "swap";
+            // revert pan — swap moves the whole photo to another slot
+            cell.x = start.cellX;
+            cell.y = start.cellY;
+            refreshCellVisual(index);
+            showGhost(cell.src, e.clientX, e.clientY);
+          }
+          moveGhost(e.clientX, e.clientY);
+          highlightDropTarget(e.clientX, e.clientY, index);
+          return;
+        }
+        if (mode === "swap") {
+          // back over original cell — return to pan
+          mode = "pan";
+          removeGhost();
+          clearDropHighlight();
+        }
+      }
+
+      if (mode === "pan" && cell?.src) {
+        const sens = 0.35 / Math.max(cell.scale, 0.5);
+        cell.x = clamp(start.cellX + dx * sens, -100, 100);
+        cell.y = clamp(start.cellY + dy * sens, -100, 100);
+        state.activeCell = index;
+        el.collageStage.classList.add("has-selection");
+        refreshCellVisual(index);
+      }
+    });
+
+    node.addEventListener("wheel", (e) => {
+      const cell = state.cells[index];
+      if (!cell?.src || state.busy) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const factor = e.deltaY > 0 ? 0.92 : 1.08;
+      cell.scale = clamp(cell.scale * factor, MIN_SCALE, MAX_SCALE);
+      state.activeCell = index;
+      el.collageStage.classList.add("has-selection");
+      el.collage.querySelectorAll(".cell").forEach((n) => {
+        n.classList.toggle("is-active", Number(n.dataset.index) === index);
+      });
+      refreshCellVisual(index);
+    }, { passive: false });
+
+    function endPointer(e) {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.delete(e.pointerId);
+      if (pointers.size === 0) {
+        const wasTap = mode === "pending" && !moved;
+        const wasSwap = mode === "swap";
+        const dropIndex = wasSwap ? hitCellIndex(e.clientX, e.clientY) : null;
+        removeGhost();
+        clearDropHighlight();
+        mode = null;
+        start = null;
+        if (wasSwap && dropIndex != null && dropIndex !== index) {
+          const tmp = state.cells[index];
+          state.cells[index] = state.cells[dropIndex];
+          state.cells[dropIndex] = tmp;
+          state.activeCell = dropIndex;
+          renderEditor();
+          toast(t("swapped"), "ok");
+          return;
+        }
+        if (wasSwap) {
+          renderEditor();
+          return;
+        }
+        if (wasTap) handleTap(index);
+      } else if (pointers.size === 1 && state.cells[index]?.src) {
+        const pt = Array.from(pointers.values())[0];
+        const cell = state.cells[index];
+        mode = "pan";
+        start = {
+          x: pt.x, y: pt.y, t: Date.now(),
+          cellX: cell.x, cellY: cell.y, scale: cell.scale, hasSrc: true,
+        };
+      }
+    }
+    node.addEventListener("pointerup", endPointer);
+    node.addEventListener("pointercancel", endPointer);
+  }
+
+  function handleTap(index) {
+    const cell = state.cells[index];
+    if (!cell?.src) {
+      openMultiPicker(index);
+      return;
+    }
+
+    const now = Date.now();
+    if (tapTracker.index !== index || now - tapTracker.at > 500) {
+      tapTracker = { index, count: 0, at: now };
+    }
+    tapTracker.count += 1;
+    tapTracker.at = now;
+
+    if (tapTracker.count >= 3) {
+      tapTracker = { index: null, count: 0, at: 0 };
+      pendingReplaceIndex = index;
+      state.activeCell = index;
+      el.fileInput.value = "";
+      el.fileInput.click();
+      return;
+    }
+
+    state.activeCell = index;
+    renderEditor();
+  }
+
+  function openMultiPicker(fromIndex) {
+    multiFillFrom = fromIndex == null ? 0 : fromIndex;
+    el.fileInputMulti.value = "";
+    el.fileInputMulti.click();
+  }
+
+  function showGhost(src, x, y) {
+    removeGhost();
+    dragGhost = document.createElement("div");
+    dragGhost.className = "drag-ghost";
+    const img = document.createElement("img");
+    img.src = src;
+    img.alt = "";
+    dragGhost.appendChild(img);
+    document.body.appendChild(dragGhost);
+    moveGhost(x, y);
+  }
+  function moveGhost(x, y) {
+    if (!dragGhost) return;
+    dragGhost.style.left = x + "px";
+    dragGhost.style.top = y + "px";
+  }
+  function removeGhost() {
+    if (dragGhost) {
+      dragGhost.remove();
+      dragGhost = null;
+    }
+  }
+  function hitCellIndex(x, y) {
+    for (const node of el.collage.querySelectorAll(".cell")) {
+      const r = node.getBoundingClientRect();
+      if (x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) {
+        return Number(node.dataset.index);
+      }
+    }
+    return null;
+  }
+  function highlightDropTarget(x, y, fromIndex) {
+    clearDropHighlight();
+    const idx = hitCellIndex(x, y);
+    if (idx == null || idx === fromIndex) return;
+    const node = el.collage.querySelector('.cell[data-index="' + idx + '"]');
+    if (node) node.classList.add("is-drop");
+  }
+  function clearDropHighlight() {
+    el.collage.querySelectorAll(".cell.is-drop").forEach((n) => n.classList.remove("is-drop"));
+  }
+
+  function validateFile(file) {
+    if (!file) return false;
+    if (file.type && !file.type.startsWith("image/")) { toast(t("badType"), "error"); return false; }
+    if (file.size > MAX_FILE_BYTES) { toast(t("tooBig"), "error"); return false; }
+    return true;
+  }
+
+  function loadFileIntoCell(file, index) {
+    return new Promise((resolve) => {
+      if (!validateFile(file)) return resolve(false);
+      const cell = state.cells[index];
+      if (!cell) return resolve(false);
+      cell.loading = true;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        revokeCell(cell);
+        cell.objectUrl = url; cell.src = url;
+        cell.naturalW = img.naturalWidth; cell.naturalH = img.naturalHeight;
+        cell.scale = 1; cell.x = 0; cell.y = 0; cell.loading = false;
+        resolve(true);
+      };
+      img.onerror = () => {
+        try { URL.revokeObjectURL(url); } catch (_) {}
+        cell.loading = false; toast(t("loadFail"), "error"); resolve(false);
+      };
+      img.src = url;
+    });
+  }
+
+  el.fileInput.addEventListener("change", async () => {
+    const file = el.fileInput.files && el.fileInput.files[0];
+    const index = pendingReplaceIndex;
+    pendingReplaceIndex = null;
+    if (!file || index == null) return;
+    await loadFileIntoCell(file, index);
+    state.activeCell = index;
+    renderEditor();
+    toast(t("replaced"), "ok");
+  });
+
+  el.fileInputMulti.addEventListener("change", async () => {
+    const files = el.fileInputMulti.files ? Array.from(el.fileInputMulti.files) : [];
+    if (!files.length) return;
+    const targets = [];
+    for (let i = multiFillFrom; i < state.cells.length; i++) {
+      if (!state.cells[i].src) targets.push(i);
+    }
+    for (let i = 0; i < multiFillFrom; i++) {
+      if (!state.cells[i].src) targets.push(i);
+    }
+    if (!targets.length) { toast(t("filled"), "error"); return; }
+    const take = files.slice(0, targets.length);
+    let ok = 0;
+    for (let i = 0; i < take.length; i++) {
+      if (await loadFileIntoCell(take[i], targets[i])) ok++;
+    }
+    renderEditor();
+    if (ok) toast(t("added"), "ok");
+  });
+
+  el.addAllBtn.addEventListener("click", () => openMultiPicker(0));
+  el.addOverlay.addEventListener("click", () => openMultiPicker(0));
+
+  el.resetCancel.addEventListener("click", () => el.resetModal.classList.remove("is-open"));
+  el.resetModal.addEventListener("click", (e) => { if (e.target === el.resetModal) el.resetModal.classList.remove("is-open"); });
+  el.resetConfirm.addEventListener("click", () => {
+    el.resetModal.classList.remove("is-open");
+    revokeAll();
+    Object.assign(state, {
+      count: null, templateId: null, colWeights: [], rowWeights: [],
+      areas: [], letters: [], cells: [], activeCell: null,
+    });
+    renderCounts();
+    goStep(1, { replace: true });
+  });
+
+  async function exportCollage() {
+    if (state.busy) return;
+    if (!state.cells.some((c) => c.src)) { toast(t("needPhoto"), "error"); return; }
+    state.busy = true;
+    const btn = document.getElementById("exportBtn");
+    if (btn) { btn.disabled = true; btn.textContent = t("exporting"); }
+    try {
+      const canvas = await composeCanvas(EXPORT_SIZE);
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("blob"))), "image/png");
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "collage-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".png";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      toast(t("exported"), "ok");
+    } catch (err) {
+      console.error(err); toast(t("exportFail"), "error");
+    } finally {
+      state.busy = false;
+      if (btn) { btn.disabled = false; btn.textContent = t("download"); }
+    }
+  }
+
+  function layoutTracks(weights, total, gap, pad) {
+    const inner = total - pad * 2 - gap * Math.max(0, weights.length - 1);
+    const sum = weights.reduce((a, b) => a + b, 0) || 1;
+    const sizes = weights.map((w) => (w / sum) * inner);
+    const offsets = [];
+    let pos = pad;
+    sizes.forEach((s, i) => { offsets.push(pos); pos += s + (i < sizes.length - 1 ? gap : 0); });
+    return { sizes, offsets };
+  }
+
+  function buildAreaMap(areas) {
+    const map = {};
+    areas.forEach((rowStr, r) => {
+      rowStr.split(/\s+/).forEach((tok, c) => {
+        if (!tok || tok === ".") return;
+        if (!map[tok]) map[tok] = { r0: r, c0: c, r1: r, c1: c };
+        else {
+          map[tok].r0 = Math.min(map[tok].r0, r);
+          map[tok].c0 = Math.min(map[tok].c0, c);
+          map[tok].r1 = Math.max(map[tok].r1, r);
+          map[tok].c1 = Math.max(map[tok].c1, c);
+        }
+      });
+    });
+    return map;
+  }
+
+  async function composeCanvas(size) {
+    const gap = size * 0.01;
+    const pad = gap;
+    const cols = layoutTracks(state.colWeights, size, gap, pad);
+    const rows = layoutTracks(state.rowWeights, size, gap, pad);
+    const areaMap = buildAreaMap(state.areas);
+    const canvas = document.createElement("canvas");
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--frame").trim() || "#fff";
+    ctx.fillRect(0, 0, size, size);
+    const images = await Promise.all(state.cells.map((cell) => new Promise((resolve) => {
+      if (!cell?.src) return resolve(null);
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = cell.src;
+    })));
+    state.letters.forEach((letter, index) => {
+      const box = areaMap[letter];
+      if (!box) return;
+      const x = cols.offsets[box.c0];
+      const y = rows.offsets[box.r0];
+      const w = cols.offsets[box.c1] + cols.sizes[box.c1] - cols.offsets[box.c0];
+      const h = rows.offsets[box.r1] + rows.sizes[box.r1] - rows.offsets[box.r0];
+      ctx.save();
+      ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+      ctx.fillStyle = "#ffffff"; ctx.fillRect(x, y, w, h);
+      const cell = state.cells[index];
+      const img = images[index];
+      if (cell && img) {
+        const nw = img.naturalWidth || img.width;
+        const nh = img.naturalHeight || img.height;
+        const cover = Math.max(w / nw, h / nh);
+        const dw = nw * cover * cell.scale;
+        const dh = nh * cover * cell.scale;
+        const tx = (cell.x / 100) * Math.abs(dw - w) * 0.5;
+        const ty = (cell.y / 100) * Math.abs(dh - h) * 0.5;
+        ctx.drawImage(img, x + (w - dw) / 2 + tx, y + (h - dh) / 2 + ty, dw, dh);
+      }
+      ctx.restore();
+    });
+    return canvas;
+  }
+
+  let resizeTimer = null;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (state.step === 3) {
+        state.cells.forEach((_, i) => refreshCellVisual(i));
+        renderHandles();
+      }
+    }, 100);
+  });
+  window.addEventListener("beforeunload", () => revokeAll());
+
+  window.addEventListener("popstate", (e) => {
+    const step = e.state && e.state.step ? Number(e.state.step) : 1;
+    if (step >= 1 && step <= 3) {
+      goStep(step, { fromHistory: true });
+      return;
+    }
+    // No in-app step left — leave the page by going back again if needed
+    if (state.step > 1) {
+      goStep(1, { fromHistory: true, replace: true });
+    }
+  });
+
+  applyI18n();
+  renderCounts();
+  renderBottom();
+  // Seed history so the first swipe-back stays inside the wizard when on step 2+
+  history.replaceState({ step: 1 }, "", "#step-1");
+  goStep(1, { replace: true, silentScroll: true });
+})();
+</script>
+</body>
+</html>
