@@ -20,7 +20,7 @@ Codecs and supporting code are derived from [Squoosh](https://github.com/GoogleC
 | | |
 | --- | --- |
 | **Project** | [MozJPEG](https://github.com/mozilla/mozjpeg) (via Squoosh / jSquash WASM build) |
-| **Used for** | JPEG compression algorithm inside `mozjpeg_enc.wasm` |
+| **Used for** | JPEG compression algorithm (WASM, also embedded as `mozjpeg_enc_wasm.js`) |
 | **License** | IJG + Modified BSD + zlib (libjpeg-turbo style) |
 | **License file** | [vendor/jsquash-jpeg/codec/LICENSE.codec.md](vendor/jsquash-jpeg/codec/LICENSE.codec.md) |
 

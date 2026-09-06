@@ -2,7 +2,7 @@
 
 **[emanuel-burdej.github.io/imagetools](https://emanuel-burdej.github.io/imagetools)**
 
-Small browser apps for photos. Open a file, build a collage, compress images, download the result. No accounts and no server. Everything stays in your browser (including MozJPEG WASM vendored in the repo).
+Small browser apps for photos. Open a file, build a collage, compress images, download the result. No accounts and no server. Photos never leave your device. MozJPEG runs from files in this repo (WASM is embedded; no CDN).
 
 ## What you get
 
@@ -29,6 +29,10 @@ ImageTools/
   collageMaker.html
   compressImages.html
   compress.js
+  icons/
+    favicon.svg
+    favicon.png
+    app-icon.png
   vendor/jsquash-jpeg/   # MozJPEG encoder (offline WASM); see NOTICE.md
   THIRD_PARTY.md
   docs/
@@ -43,7 +47,7 @@ Plain HTML, CSS, and JavaScript. No build step. **Serve over `http(s)`** (requir
 
 - Photos are read only via the device file picker.
 - Images are kept in memory as local object URLs / ImageData.
-- Compression uses vendored MozJPEG WASM. No CDN and no upload.
+- Compression uses vendored MozJPEG (embedded WASM). No CDN and no upload.
 - On iPhone/iPad, save opens the Share sheet so you can choose **Save Image** (Photos). Elsewhere it downloads the file.
 - Nothing is uploaded. There is no backend and no analytics.
 

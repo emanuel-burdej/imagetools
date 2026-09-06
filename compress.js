@@ -2,15 +2,16 @@
  * Local MozJPEG compression helpers.
  * Uses vendored @jsquash/jpeg (Apache 2.0) + MozJPEG WASM.
  * See THIRD_PARTY.md and vendor/jsquash-jpeg/NOTICE.md.
- * WASM loads from ./vendor/jsquash-jpeg/ (no network).
+ * WASM is embedded in-repo (no CDN, no runtime wasm fetch).
  */
 import encode, { init as initJpeg } from "./vendor/jsquash-jpeg/encode.js";
+import { MOZJPEG_WASM } from "./vendor/jsquash-jpeg/codec/enc/mozjpeg_enc_wasm.js";
 
 export const DEFAULT_QUALITY = 75;
 export const FULL_QUALITY = 92;
 
-/** MozJPEG effort closer to TinyJPG (trellis + Huffman). */
-const MOZJPEG_EFFORT = {
+/** Fast MozJPEG defaults: one encode pass, light optimize. */
+const MOZJPEG_FAST = {
   baseline: false,
   arithmetic: false,
   progressive: true,
@@ -18,22 +19,21 @@ const MOZJPEG_EFFORT = {
   smoothing: 0,
   color_space: 3,
   quant_table: 3,
-  trellis_multipass: true,
-  trellis_opt_zero: true,
-  trellis_opt_table: true,
-  trellis_loops: 2,
+  trellis_multipass: false,
+  trellis_opt_zero: false,
+  trellis_opt_table: false,
+  trellis_loops: 1,
   auto_subsample: true,
   chroma_subsample: 2,
   separate_chroma_quality: false,
 };
 
-/** Max mean absolute RGB error (0 to 255) vs original. Slightly stricter than Tiny-aggressive. */
-const TINY_MAX_MAE = 2.8;
-
 let readyPromise = null;
 
 export function ensureCompressReady() {
-  if (!readyPromise) readyPromise = initJpeg();
+  if (!readyPromise) {
+    readyPromise = initJpeg({ wasmBinary: MOZJPEG_WASM });
+  }
   return readyPromise;
 }
 
@@ -88,77 +88,18 @@ function clampScale(scale) {
   return Math.min(4, Math.max(0.1, n));
 }
 
-async function blobToImageData(blob) {
-  const bitmap = await createImageBitmap(blob);
-  try {
-    const canvas = document.createElement("canvas");
-    canvas.width = bitmap.width;
-    canvas.height = bitmap.height;
-    const ctx = canvas.getContext("2d", { willReadFrequently: true });
-    ctx.drawImage(bitmap, 0, 0);
-    return ctx.getImageData(0, 0, canvas.width, canvas.height);
-  } finally {
-    bitmap.close();
-  }
-}
-
-function sampleMae(a, b) {
-  const da = a.data;
-  const db = b.data;
-  const len = Math.min(da.length, db.length);
-  let sum = 0;
-  let n = 0;
-  // Sample ~1/32 of pixels for speed
-  for (let i = 0; i < len; i += 128) {
-    sum += Math.abs(da[i] - db[i]) + Math.abs(da[i + 1] - db[i + 1]) + Math.abs(da[i + 2] - db[i + 2]);
-    n += 3;
-  }
-  return n ? sum / n : 0;
-}
-
 async function encodeAtQuality(imageData, quality) {
   const buffer = await encode(imageData, {
-    ...MOZJPEG_EFFORT,
+    ...MOZJPEG_FAST,
     quality,
     chroma_quality: quality,
   });
   return new Blob([buffer], { type: "image/jpeg" });
 }
 
-/**
- * TinyJPG-like: MozJPEG trellis + binary-search lowest quality under MAE budget.
- */
-async function encodeTinyLike(imageData, maxQuality = DEFAULT_QUALITY) {
-  const hiStart = Math.min(85, Math.max(DEFAULT_QUALITY, maxQuality));
-  let lo = 68;
-  let hi = hiStart;
-  let best = null;
-
-  while (lo <= hi) {
-    const q = (lo + hi) >> 1;
-    const blob = await encodeAtQuality(imageData, q);
-    const mae = sampleMae(imageData, await blobToImageData(blob));
-    if (mae <= TINY_MAX_MAE) {
-      best = blob;
-      hi = q - 1;
-    } else {
-      lo = q + 1;
-    }
-  }
-
-  if (!best) best = await encodeAtQuality(imageData, hiStart);
-  return best;
-}
-
-export async function imageDataToJpegBlob(imageData, quality = DEFAULT_QUALITY, options = {}) {
+export async function imageDataToJpegBlob(imageData, quality = DEFAULT_QUALITY) {
   await ensureCompressReady();
-  const mode = options.mode || (quality >= 90 ? "full" : "tiny");
-
-  if (mode === "full") {
-    return encodeAtQuality(imageData, quality);
-  }
-
-  return encodeTinyLike(imageData, quality);
+  return encodeAtQuality(imageData, quality);
 }
 
 export async function compressImageFile(file, quality = DEFAULT_QUALITY, options = {}) {
@@ -166,7 +107,7 @@ export async function compressImageFile(file, quality = DEFAULT_QUALITY, options
   const scaleY = clampScale(options.scaleY != null ? options.scaleY : options.scale);
   const imageData = await fileToImageData(file, { scaleX, scaleY });
   const originalBytes = file.size || 0;
-  const encoded = await imageDataToJpegBlob(imageData, quality, { mode: "tiny" });
+  const encoded = await imageDataToJpegBlob(imageData, quality);
   // Never ship a larger file: keep the original bytes as-is.
   if (!originalBytes || encoded.size >= originalBytes) {
     return {
@@ -194,11 +135,10 @@ export async function compressImageFile(file, quality = DEFAULT_QUALITY, options
   };
 }
 
-export async function canvasToJpegBlob(canvas, quality = DEFAULT_QUALITY, options = {}) {
+export async function canvasToJpegBlob(canvas, quality = DEFAULT_QUALITY) {
   const ctx = canvas.getContext("2d", { willReadFrequently: true });
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const mode = options.mode || (quality >= 90 ? "full" : "tiny");
-  return imageDataToJpegBlob(imageData, quality, { mode });
+  return imageDataToJpegBlob(imageData, quality);
 }
 
 function triggerDownload(blob, fileName) {
