@@ -6,127 +6,28 @@
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#1a1b1e" />
 <title>Image Tools</title>
-<link rel="icon" href="icons/favicon.svg" type="image/svg+xml" />
-<link rel="icon" href="icons/favicon.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="icons/favicon.svg?v=2" type="image/svg+xml" />
+<link rel="icon" href="icons/favicon.png?v=2" sizes="32x32" type="image/png" />
 <link rel="apple-touch-icon" href="icons/app-icon.png" />
+<link rel="stylesheet" href="image-tools.css" />
 <style>
-:root {
-  --bg: #fafbfc;
-  --surface: #ffffff;
-  --elevated: #ffffff;
-  --ink: #111827;
-  --muted: #6b7280;
-  --line: #e5e7eb;
-  --line-2: #f3f4f6;
-  --accent: #f59e0b;
-  --accent-soft: rgba(245, 158, 11, 0.12);
-  --tool-collage: #f59e0b;
-  --tool-collage-soft: rgba(245, 158, 11, 0.14);
-  --tool-compress: #ea580c;
-  --tool-compress-soft: rgba(234, 88, 12, 0.14);
-  --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
-  --focus: 0 0 0 3px rgba(245, 158, 11, 0.28);
-  --nav-bg: rgba(255,255,255,.92);
-  --shadow: 0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
-}
-html[data-theme="dark"] {
-  color-scheme: dark;
-  --bg: #1a1b1e;
-  --surface: #24262b;
-  --elevated: #32353c;
-  --ink: #f5f6f7;
-  --muted: #9aa0a6;
-  --line: #34373e;
-  --line-2: #2c2e34;
-  --accent-soft: rgba(245, 158, 11, 0.16);
-  --tool-collage-soft: rgba(245, 158, 11, 0.18);
-  --tool-compress-soft: rgba(234, 88, 12, 0.18);
-  --focus: 0 0 0 3px rgba(245, 158, 11, 0.35);
-  --nav-bg: rgba(26, 27, 30, .92);
-  --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.25);
-}
-*, *::before, *::after { box-sizing: border-box; }
-body {
-  margin: 0; min-height: 100vh;
-  font-family: var(--sans); color: var(--ink); background: var(--bg);
-  line-height: 1.45; -webkit-font-smoothing: antialiased;
-}
-button { font: inherit; cursor: pointer; }
-:focus-visible { outline: none; box-shadow: var(--focus); }
-
-.shell { min-height: 100vh; display: flex; flex-direction: column; }
-.topnav {
-  position: sticky; top: 0; z-index: 100;
-  background: var(--nav-bg); backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-}
-.topnav-inner {
-  max-width: 720px; margin: 0 auto; padding: 0 16px;
-  display: flex; align-items: center; gap: 20px; min-height: 56px;
-}
-.app-dd { position: relative; flex-shrink: 0; }
-.app-dd-btn {
-  appearance: none; border: 0; background: transparent;
-  font: inherit; font-weight: 700; font-size: .95rem; letter-spacing: -.02em;
-  color: var(--ink); display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 8px; border-radius: 8px; white-space: nowrap;
-}
-.app-dd-btn:hover { background: var(--line-2); }
-.app-dd-btn .chev {
-  width: 0; height: 0;
-  border-left: 4px solid transparent; border-right: 4px solid transparent;
-  border-top: 5px solid var(--muted); margin-top: 2px;
-}
-.app-dd.open .app-dd-btn .chev { transform: rotate(180deg); }
-.app-dd-menu {
-  display: none; position: absolute; top: calc(100% + 12px); left: 0; z-index: 110;
-  min-width: 220px; background: var(--elevated); border: 1px solid var(--line);
-  border-radius: 10px; box-shadow: var(--shadow); padding: 6px;
-}
-.app-dd.open .app-dd-menu { display: block; }
-.app-dd-menu a {
-  display: block; color: var(--ink); text-decoration: none;
-  font-size: .8125rem; font-weight: 600; padding: 9px 12px; border-radius: 8px;
-}
-.app-dd-menu a:hover { background: var(--line-2); }
-.app-dd-menu a .accent { color: var(--accent); }
-.app-dd-menu a[href="collageMaker.html"] .accent { color: var(--tool-collage); }
-.app-dd-menu a[href="compressImages.html"] .accent { color: var(--tool-compress); }
-.nav-spacer { flex: 1; }
-.pref-row { display: flex; gap: 8px; align-items: center; }
-.pref-btn {
-  appearance: none; border: 1px solid var(--line); background: var(--surface);
-  color: var(--muted); border-radius: 8px;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 36px; height: 36px; min-width: 36px; padding: 0;
-  font-weight: 700; font-size: .75rem; line-height: 1;
-}
-.pref-btn.theme-btn { color: var(--ink); }
-.pref-btn.theme-btn svg { width: 18px; height: 18px; display: block; }
-
-.app { max-width: 720px; margin: 0 auto; width: 100%; padding: 28px 16px 48px; }
-.choices { display: flex; flex-direction: column; gap: 12px; }
+.choices { border-top: 1px solid var(--line); }
 .choice {
-  display: flex; align-items: center; gap: 16px; padding: 18px;
-  border-radius: 12px; border: 1px solid var(--line); background: var(--surface);
-  box-shadow: var(--shadow); text-decoration: none; color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1rem .75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
 }
-.choice:hover { background: var(--line-2); border-color: var(--muted); }
-.choice-icon {
-  flex-shrink: 0; width: 48px; height: 48px; border-radius: 12px;
-  display: grid; place-items: center;
-}
-.choice-collage .choice-icon { background: var(--tool-collage-soft); color: var(--tool-collage); }
-.choice-compress .choice-icon { background: var(--tool-compress-soft); color: var(--tool-compress); }
-.choice-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
-.choice-name { font-size: 1.0625rem; font-weight: 700; letter-spacing: -.02em; }
-.choice-collage .choice-name .accent { color: var(--tool-collage); }
-.choice-compress .choice-name .accent { color: var(--tool-compress); }
-.choice-desc { font-size: .875rem; color: var(--muted); line-height: 1.35; }
-.choice-arrow { color: var(--muted); display: grid; place-items: center; }
-@media (max-width: 720px) {
-  .topnav-inner, .app { padding-left: 16px; padding-right: 16px; }
-}
+.choice:hover { background: var(--elevated); }
+.choice:hover .choice-name { text-decoration: underline; }
+.choice > .tool-icon { margin-inline-end: 0; }
+.choice-arrow { display: grid; place-items: center; color: var(--muted); }
+.choice-body { flex: 1; min-width: 0; }
+.choice-name { font-weight: 700; }
+.choice-desc { margin-top: .125rem; font-size: .9375rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -134,15 +35,22 @@ button { font: inherit; cursor: pointer; }
   <header class="topnav">
     <div class="topnav-inner">
       <div class="app-dd" id="appDd">
-        <button type="button" class="app-dd-btn" id="appDdBtn" aria-haspopup="listbox" aria-expanded="false">
+        <button type="button" class="app-dd-btn" id="appDdBtn" aria-controls="appMenu" aria-expanded="false">
+          <span class="tool-icon tool-icon-home" aria-hidden="true"></span>
           Image Tools
           <i class="chev" aria-hidden="true"></i>
         </button>
-        <div class="app-dd-menu" role="listbox">
-          <a href="index.html">Image Tools</a>
-          <a href="collageMaker.html">Collage <span class="accent">Maker</span></a>
-          <a href="compressImages.html">Compress <span class="accent">Images</span></a>
-        </div>
+        <nav class="app-dd-menu" id="appMenu">
+          <a href="index.html" aria-current="page">
+            <span class="tool-icon tool-icon-home" aria-hidden="true"></span>Image Tools
+          </a>
+          <a href="collageMaker.html">
+            <span class="tool-icon tool-icon-collage" aria-hidden="true"></span>Collage Maker
+          </a>
+          <a href="compressImages.html">
+            <span class="tool-icon tool-icon-compress" aria-hidden="true"></span>Compress Images
+          </a>
+        </nav>
       </div>
       <div class="nav-spacer"></div>
       <div class="pref-row">
@@ -151,17 +59,11 @@ button { font: inherit; cursor: pointer; }
       </div>
     </div>
   </header>
-  <main class="app">
-    <nav class="choices">
+  <main class="app page-content">
+    <h1 class="visually-hidden" id="toolsTitle">Image Tools</h1>
+    <nav class="choices" aria-labelledby="toolsTitle">
       <a class="choice choice-collage" href="collageMaker.html">
-        <div class="choice-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
-            <rect x="4" y="4" width="11" height="11" rx="2" fill="currentColor"/>
-            <rect x="17" y="4" width="11" height="11" rx="2" fill="currentColor" opacity=".45"/>
-            <rect x="4" y="17" width="11" height="11" rx="2" fill="currentColor" opacity=".45"/>
-            <rect x="17" y="17" width="11" height="11" rx="2" fill="currentColor" opacity=".7"/>
-          </svg>
-        </div>
+        <span class="tool-icon tool-icon-collage" aria-hidden="true"></span>
         <div class="choice-body">
           <div class="choice-name">Collage <span class="accent">Maker</span></div>
           <div class="choice-desc" data-i18n="desc">Výber šablóny, úprava fotiek a export koláže.</div>
@@ -173,11 +75,7 @@ button { font: inherit; cursor: pointer; }
         </span>
       </a>
       <a class="choice choice-compress" href="compressImages.html">
-        <div class="choice-icon" aria-hidden="true">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path fill="currentColor" d="M11.35 6.867C11.35 6.45279 11.0142 6.117 10.6 6.117C10.1858 6.117 9.85 6.45279 9.85 6.867H11.35ZM9.85 10.6C9.85 11.0142 10.1858 11.35 10.6 11.35C11.0142 11.35 11.35 11.0142 11.35 10.6H9.85ZM10.6 11.35C11.0142 11.35 11.35 11.0142 11.35 10.6C11.35 10.1858 11.0142 9.85 10.6 9.85V11.35ZM6.867 9.85C6.45279 9.85 6.117 10.1858 6.117 10.6C6.117 11.0142 6.45279 11.35 6.867 11.35V9.85ZM10.0697 11.1303C10.3626 11.4232 10.8374 11.4232 11.1303 11.1303C11.4232 10.8374 11.4232 10.3626 11.1303 10.0697L10.0697 11.1303ZM5.53033 4.46967C5.23744 4.17678 4.76256 4.17678 4.46967 4.46967C4.17678 4.76256 4.17678 5.23744 4.46967 5.53033L5.53033 4.46967ZM14.15 6.867C14.15 6.45279 13.8142 6.117 13.4 6.117C12.9858 6.117 12.65 6.45279 12.65 6.867H14.15ZM12.65 10.6C12.65 11.0142 12.9858 11.35 13.4 11.35C13.8142 11.35 14.15 11.0142 14.15 10.6H12.65ZM13.4 9.85C12.9858 9.85 12.65 10.1858 12.65 10.6C12.65 11.0142 12.9858 11.35 13.4 11.35V9.85ZM17.133 11.35C17.5472 11.35 17.883 11.0142 17.883 10.6C17.883 10.1858 17.5472 9.85 17.133 9.85V11.35ZM12.8697 10.0697C12.5768 10.3626 12.5768 10.8374 12.8697 11.1303C13.1626 11.4232 13.6374 11.4232 13.9303 11.1303L12.8697 10.0697ZM19.5303 5.53033C19.8232 5.23744 19.8232 4.76256 19.5303 4.46967C19.2374 4.17678 18.7626 4.17678 18.4697 4.46967L19.5303 5.53033ZM12.65 17.133C12.65 17.5472 12.9858 17.883 13.4 17.883C13.8142 17.883 14.15 17.5472 14.15 17.133H12.65ZM14.15 13.4C14.15 12.9858 13.8142 12.65 13.4 12.65C12.9858 12.65 12.65 12.9858 12.65 13.4H14.15ZM13.4 12.65C12.9858 12.65 12.65 12.9858 12.65 13.4C12.65 13.8142 12.9858 14.15 13.4 14.15V12.65ZM17.133 14.15C17.5472 14.15 17.883 13.8142 17.883 13.4C17.883 12.9858 17.5472 12.65 17.133 12.65V14.15ZM13.9303 12.8697C13.6374 12.5768 13.1626 12.5768 12.8697 12.8697C12.5768 13.1626 12.5768 13.6374 12.8697 13.9303L13.9303 12.8697ZM18.4697 19.5303C18.7626 19.8232 19.2374 19.8232 19.5303 19.5303C19.8232 19.2374 19.8232 18.7626 19.5303 18.4697L18.4697 19.5303ZM9.85 17.133C9.85 17.5472 10.1858 17.883 10.6 17.883C11.0142 17.883 11.35 17.5472 11.35 17.133H9.85ZM11.35 13.4C11.35 12.9858 11.0142 12.65 10.6 12.65C10.1858 12.65 9.85 12.9858 9.85 13.4H11.35ZM10.6 14.15C11.0142 14.15 11.35 13.8142 11.35 13.4C11.35 12.9858 11.0142 12.65 10.6 12.65V14.15ZM6.867 12.65C6.45279 12.65 6.117 12.9858 6.117 13.4C6.117 13.8142 6.45279 14.15 6.867 14.15V12.65ZM11.1303 13.9303C11.4232 13.6374 11.4232 13.1626 11.1303 12.8697C10.8374 12.5768 10.3626 12.5768 10.0697 12.8697L11.1303 13.9303ZM4.46967 18.4697C4.17678 18.7626 4.17678 19.2374 4.46967 19.5303C4.76256 19.8232 5.23744 19.8232 5.53033 19.5303L4.46967 18.4697ZM9.85 6.867V10.6H11.35V6.867H9.85ZM10.6 9.85H6.867V11.35H10.6V9.85ZM11.1303 10.0697L5.53033 4.46967L4.46967 5.53033L10.0697 11.1303L11.1303 10.0697ZM12.65 6.867V10.6H14.15V6.867H12.65ZM13.4 11.35H17.133V9.85H13.4V11.35ZM13.9303 11.1303L19.5303 5.53033L18.4697 4.46967L12.8697 10.0697L13.9303 11.1303ZM14.15 17.133V13.4H12.65V17.133H14.15ZM13.4 14.15H17.133V12.65H13.4V14.15ZM12.8697 13.9303L18.4697 19.5303L19.5303 18.4697L13.9303 12.8697L12.8697 13.9303ZM11.35 17.133V13.4H9.85V17.133H11.35ZM10.6 12.65H6.867V14.15H10.6V12.65ZM10.0697 12.8697L4.46967 18.4697L5.53033 19.5303L11.1303 13.9303L10.0697 12.8697Z"/>
-          </svg>
-        </div>
+        <span class="tool-icon tool-icon-compress" aria-hidden="true"></span>
         <div class="choice-body">
           <div class="choice-name">Compress <span class="accent">Images</span></div>
           <div class="choice-desc" data-i18n="descCompress">Kompresia obrázkov, komplet offline.</div>
